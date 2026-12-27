@@ -1,14 +1,14 @@
 # Sri Pada — The Sacred Ascent
 
-A mobile-first, bilingual photographic immersion journey inspired by the Hatton–Nallathanniya pilgrimage route to Sri Pada, Sri Lanka.
+A mobile-first bilingual Sri Pada experience whose main action opens an authentic third-party 360° panoramic walkthrough of the Hatton–Nallathanniya route, with an optional local photographic simulation.
 
 ## Features
 
-- Photo-led journey scenes using six real Sri Pada / Adam's Peak photographs from Wikimedia Commons, cross-faded as the pilgrim moves through route stages.
+- Main experience: an in-page 360° panoramic tour hosted by HikingTrailView, captured on 19 March 2018; users drag to look and follow green arrows uphill (yellow arrows lead down). A direct open-in-new-tab fallback is provided if a browser blocks embedding.
 - Desktop keyboard and mouse controls (W/A/S/D or arrow keys; mouse to look).
 - Mobile touch movement and look controls.
 - Sinhala / English interface toggle.
-- Animated cloud banks, drifting mist, dawn light, camera-space haze, subtle parallax look controls and cinematic photo transitions.
+- The original photo-based visual simulation remains in the code as a secondary mode and should not be confused with a live 3D scan or a continuously recorded 360° video.
 - Ambient wind sound and a summit bell generated locally with the Web Audio API.
 - Route progression, altitude estimate, landmark guide, full-screen mode and photo attribution panel.
 - No backend, account, or API key required.
@@ -49,4 +49,4 @@ For a more photorealistic next phase, add licensed 360° panoramas, trail-level 
 
 ## External dependencies
 
-Three.js is loaded from a primary and two fallback CDN sources at runtime. Google Fonts and six Wikimedia Commons photographs are loaded from their respective services. An internet connection is required.
+The 360° route is hosted by HikingTrailView and is embedded by reference; the original content and panorama viewer remain on the host's servers. If embedding is blocked by the host or browser, use the direct link shown on the page. Three.js, Google Fonts and Wikimedia Commons are still used by the optional local visual mode.
