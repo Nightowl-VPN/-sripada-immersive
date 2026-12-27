@@ -26,7 +26,7 @@ const text = {
     continue:'Continue the journey',restart:'Restart from the beginning',arrivalEyebrow:'THE SUMMIT · 2,243 M',
     arrivalTitle:'You have reached the sacred summit.',arrivalCopy:'The clouds open. The first light touches the mountains. Pause, look around, and remember the journey.',
     lookAgain:'Look around',startAgain:'Begin again',
-    weather:'Misty highlands', realTourTitle:'REAL 360° PILGRIMAGE', realTourSubtitle:'Walk the recorded Hatton–Nallathanniya trail in interactive panoramas.', tourScrollHint:'Inside the tour: scroll to “Interactive Panoramic Tour”. Drag to look around, then follow the green arrows uphill. The yellow arrows show the descent.', openFullTour:'OPEN FULL 360° TOUR', backToHome:'BACK TO SRI PADA', tourDate:'Panoramic route recorded 19 March 2018 · Hosted by HikingTrailView',
+    weather:'Misty highlands', realTourTitle:'REAL 360° PILGRIMAGE', realTourSubtitle:'Walk the recorded Hatton–Nallathanniya trail in interactive panoramas.', tourScrollHint:'Inside the tour: scroll to “Interactive Panoramic Tour”. Drag to look around, then follow the green arrows uphill. The yellow arrows show the descent.', openFullTour:'OPEN FULL 360° TOUR', backToHome:'BACK TO SRI PADA', tourDate:'Panoramic route recorded 19 March 2018 · Hosted by HikingTrailView', routeSequence:'Nallathanniya → tea-estate path → Japanese Peace Pagoda → Seetha Gangula → Idikatupana → Mahagiridamba → summit',
     landmarks:[
       ['Nallathanniya','The Hatton route begins in the pilgrim town at the foot of the mountain.'],
       ['Kehelgamuwa Rest Hall','A resting place on the lower section of the ascent.'],
@@ -50,7 +50,7 @@ const text = {
     pauseEyebrow:'මොහොතක් විවේක ගන්න',pauseTitle:'කන්ද ඔබ එනතුරු බලා සිටී.',pauseCopy:'කඳුකරයේ සිසිල් වාතය විඳින්න. සූදානම් වූ විට නැවත ගමන් අරඹන්න.',
     continue:'ගමන දිගටම කරගෙන යන්න',restart:'මුල සිට නැවත අරඹන්න',arrivalEyebrow:'සිරිපා මුදුන · මීටර් 2,243',
     arrivalTitle:'ඔබ සිරිපා මුදුනට ළඟා වී ඇත.',arrivalCopy:'වලාකුළු අතරින් අරුණාලෝකය කඳු මුදුන් සිපගනී. මොහොතක් නැවතී වටපිට බලන්න.',lookAgain:'වටපිට බලන්න',startAgain:'නැවත ගමන අරඹන්න',
-    weather:'මීදුමෙන් වැසුණු කඳුකරය', realTourTitle:'සැබෑ 360° සිරිපා වන්දනාව', realTourSubtitle:'හැටන්–නල්ලතන්නිය මාර්ගයේ පටිගත කළ 360° දර්ශන අතරින් ගමන් කරන්න.', tourScrollHint:'360° දර්ශනය තුළ “Interactive Panoramic Tour” කොටසට යන්න. වටපිට බලන්න ඇදගෙන ගොස් කොළ ඊතලයෙන් ඉහළට ගමන් කරන්න. කහ ඊතලයෙන් පහළට යන්න.', openFullTour:'සම්පූර්ණ 360° ගමන විවෘත කරන්න', backToHome:'සිරිපා මුල් පිටුවට', tourDate:'360° දර්ශන පටිගත කළේ 2018 මාර්තු 19 · HikingTrailView මඟින්',
+    weather:'මීදුමෙන් වැසුණු කඳුකරය', realTourTitle:'සැබෑ 360° සිරිපා වන්දනාව', realTourSubtitle:'හැටන්–නල්ලතන්නිය මාර්ගයේ පටිගත කළ 360° දර්ශන අතරින් ගමන් කරන්න.', tourScrollHint:'360° දර්ශනය තුළ “Interactive Panoramic Tour” කොටසට යන්න. වටපිට බලන්න ඇදගෙන ගොස් කොළ ඊතලයෙන් ඉහළට ගමන් කරන්න. කහ ඊතලයෙන් පහළට යන්න.', openFullTour:'සම්පූර්ණ 360° ගමන විවෘත කරන්න', backToHome:'සිරිපා මුල් පිටුවට', tourDate:'360° දර්ශන පටිගත කළේ 2018 මාර්තු 19 · HikingTrailView මඟින්', routeSequence:'නල්ලතන්නිය → තේ වතු මාවත → ජපන් සාම චෛත්‍යය → සීත ගඟුල → ඉඳිකටුපාන → මහගිරිදඹ → සිරිපා මුදුන',
     landmarks:[
       ['නල්ලතන්නිය','හැටන් මාර්ගයේ සිරිපා වන්දනා ගමන ආරම්භ වන ස්ථානය.'],
       ['කැහැල්ගමුව විශ්‍රාම ශාලාව','ගමනේ පහළ කොටසේ හමුවන විවේක ස්ථානයක්.'],
@@ -398,7 +398,23 @@ $('#fullscreenBtn').addEventListener('click',async()=>{
     else await document.exitFullscreen?.();
   }catch(error){console.warn('Fullscreen unavailable on this browser',error);}
 });
-ui.soundBtn.addEventListener('click',()=>{soundOn=!soundOn;ui.soundBtn.textContent=soundOn?'♫':'♪';ui.soundBtn.style.color=soundOn?'#f0d9a2':'';if(soundOn){if(started||!realTourPanel.classList.contains('hidden'))startAmbient();}else stopAmbient();});
+function toggleAmbientSound(){
+  soundOn=!soundOn;
+  ui.soundBtn.textContent=soundOn?'♫':'♪';
+  ui.soundBtn.style.color=soundOn?'#f0d9a2':'';
+  const tourSound=$('#realTourSoundBtn');
+  if(tourSound){tourSound.textContent=soundOn?'♫ ON':'♫';tourSound.classList.toggle('is-on',soundOn);}
+  if(soundOn){if(started||!realTourPanel.classList.contains('hidden'))startAmbient();}
+  else stopAmbient();
+}
+ui.soundBtn.addEventListener('click',toggleAmbientSound);
+$('#realTourSoundBtn').addEventListener('click',toggleAmbientSound);
+$('#tourFullscreenBtn').addEventListener('click',async()=>{
+  try{
+    if(!document.fullscreenElement)await realTourPanel.requestFullscreen?.();
+    else await document.exitFullscreen?.();
+  }catch(error){console.warn('Fullscreen unavailable',error);}
+});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.close;$('#'+id).classList.add('hidden');if(id==='mapModal'){paused=false;if(innerWidth>700)controls.lock();}}));
 $('#creditsBtn').addEventListener('click',()=>$('#creditsPanel').classList.toggle('hidden'));$('#creditsClose').addEventListener('click',()=>$('#creditsPanel').classList.add('hidden'));
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&started&&!paused&&!completed&&innerWidth<=700)pauseGame(true);});
