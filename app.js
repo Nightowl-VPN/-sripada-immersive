@@ -90,6 +90,7 @@ function applyLanguage(){
   document.documentElement.lang = language;
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const key=el.dataset.i18n; if(text[language][key]) el.innerHTML=text[language][key]; });
   ui.langBtn.textContent = language==='en'?'සිංහල':'English';
+  const tourLang=$('#realTourLangBtn');if(tourLang)tourLang.textContent=language==='en'?'සිංහල':'English';
   $('#weatherText').textContent=t('weather');
   refreshLandmark();
   renderRouteStops();
@@ -391,7 +392,13 @@ $('#openFullTour').addEventListener('click',()=>{ if(soundOn)stopAmbient(); });
 $('#pauseBtn').addEventListener('click',()=>pauseGame(true));$('#continueBtn').addEventListener('click',()=>pauseGame(false));
 $('#restartBtn').addEventListener('click',resetGame);$('#startOverBtn').addEventListener('click',resetGame);$('#lookAgainBtn').addEventListener('click',()=>{ui.arrivalModal.classList.add('hidden');ui.pauseModal.classList.add('hidden');paused=false;if(innerWidth>700)controls.lock();});
 $('#mapBtn').addEventListener('click',()=>{paused=true;controls?.unlock();ui.mapModal.classList.remove('hidden');});
-ui.langBtn.addEventListener('click',()=>{language=language==='en'?'si':'en';applyLanguage();if(currentPhotoStage>=0)updatePhotoScene(progress(),true);});
+function toggleLanguage(){
+  language=language==='en'?'si':'en';
+  applyLanguage();
+  if(currentPhotoStage>=0&&camera&&pathSamples.length)updatePhotoScene(progress(),true);
+}
+ui.langBtn.addEventListener('click',toggleLanguage);
+$('#realTourLangBtn').addEventListener('click',toggleLanguage);
 $('#fullscreenBtn').addEventListener('click',async()=>{
   try{
     if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();
