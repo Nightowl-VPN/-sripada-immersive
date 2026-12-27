@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261227-5">
+  <link rel="stylesheet" href="styles.css?v=20261227-6">
 </head>
 <body>
   <main id="app">
@@ -50,10 +50,38 @@
           <span><i>◷</i> 5–7 hrs <small data-i18n="realJourney">REAL-LIFE ASCENT</small></span>
           <span><i>✧</i> 6 trails <small data-i18n="routes">PILGRIM ROUTES</small></span>
         </div>
-        <button class="start-btn" id="startBtn" type="button" aria-label="Begin the Sri Pada ascent"><span data-i18n="begin">Begin the ascent</span><b>↗</b></button>
+        <button class="start-btn" id="startBtn" type="button" aria-label="Begin the authentic Sri Pada 360 degree walk"><span data-i18n="begin">Begin the ascent</span><b>↗</b></button>
         <p class="microcopy" data-i18n="startHint">Tap the button or anywhere in this panel to begin · Use the on-screen arrows on mobile</p>
       </div>
       <div class="intro-bottom"><span>06°48′ N &nbsp; 80°30′ E</span><span data-i18n="scrollHint">A DIGITAL PILGRIMAGE EXPERIENCE</span></div>
+    </section>
+
+    
+    <section class="real-tour hidden" id="realTour" aria-label="Authentic Sri Pada 360 degree panoramic walk">
+      <header class="real-tour-header">
+        <button class="tour-back" id="closeRealTour" type="button" aria-label="Back to Sri Pada home">←</button>
+        <div class="tour-heading">
+          <span data-i18n="realTourTitle">REAL 360° PILGRIMAGE</span>
+          <small data-i18n="realTourSubtitle">Walk the recorded Hatton–Nallathanniya trail in interactive panoramas.</small>
+        </div>
+        <a class="tour-external" id="openFullTour" href="https://hikingtrailview.com/en/adams-peak-virtuelle-360-panoramatour/" target="_blank" rel="noopener noreferrer" data-i18n="openFullTour">OPEN FULL 360° TOUR ↗</a>
+      </header>
+      <div class="real-tour-instructions">
+        <span class="tour-live-dot"></span>
+        <span data-i18n="tourScrollHint">Inside the tour: scroll to “Interactive Panoramic Tour”. Drag to look around, then follow the green arrows uphill. The yellow arrows show the descent.</span>
+      </div>
+      <div class="real-tour-frame">
+        <iframe id="realTourFrame" title="HikingTrailView interactive Sri Pada 360 degree panoramic trail tour" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; accelerometer; gyroscope; autoplay; xr-spatial-tracking" allowfullscreen></iframe>
+        <div class="tour-fallback" id="tourFallback">
+          <strong>Tour not visible inside this browser?</strong>
+          <span>Open the original 360° route directly. The host page may block embedded viewing on some browsers.</span>
+          <a href="https://hikingtrailview.com/en/adams-peak-virtuelle-360-panoramatour/" target="_blank" rel="noopener noreferrer">Open original panoramic tour ↗</a>
+        </div>
+      </div>
+      <footer class="real-tour-footer">
+        <span data-i18n="tourDate">Panoramic route recorded 19 March 2018 · Hosted by HikingTrailView</span>
+        <a href="https://hikingtrailview.com/en/adams-peak-virtuelle-360-panoramatour/" target="_blank" rel="noopener noreferrer">HikingTrailView · Original source</a>
+      </footer>
     </section>
 
     <section class="hud hidden" id="hud" aria-live="polite">
@@ -155,6 +183,6 @@
     window.addEventListener('error',function(e){console.error('Page error:',e.message);});
     window.addEventListener('unhandledrejection',function(e){console.error('Startup rejection:',e.reason);});
   </script>
-  <script type="module" src="app.js?v=20261227-5"></script>
+  <script type="module" src="app.js?v=20261227-6"></script>
 </body>
 </html>
