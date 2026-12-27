@@ -1,18 +1,18 @@
 # Sri Pada — The Sacred Ascent
 
-A mobile-friendly, bilingual 3D browser experience inspired by the Sri Pada pilgrimage in Sri Lanka.
+A mobile-first, bilingual photographic immersion journey inspired by the Hatton–Nallathanniya pilgrimage route to Sri Pada, Sri Lanka.
 
 ## Features
 
-- First-person 3D ascent with a procedurally modelled mountain environment, forest, stairway, handrails, rest shelters, mist and summit scene.
+- Photo-led journey scenes using six real Sri Pada / Adam's Peak photographs from Wikimedia Commons, cross-faded as the pilgrim moves through route stages.
 - Desktop keyboard and mouse controls (W/A/S/D or arrow keys; mouse to look).
 - Mobile touch movement and look controls.
 - Sinhala / English interface toggle.
-- Journey progress, illustrative altitude indicator and route guide.
+- Animated cloud banks, drifting mist, dawn light, camera-space haze, subtle parallax look controls and cinematic photo transitions.
 - Ambient wind sound and a summit bell generated locally with the Web Audio API.
-- Photographic references from Wikimedia Commons, with attribution links in the interface and in `CREDITS.md`.
+- Route progression, altitude estimate, landmark guide, full-screen mode and photo attribution panel.
 - No backend, account, or API key required.
-- Optimized instanced geometry for lighter mobile rendering and a visible startup fallback if WebGL/CDN loading fails.
+- Lightweight transparent Three.js atmosphere and a visible startup fallback if WebGL/CDN loading fails.
 
 ## Open the site
 
@@ -29,7 +29,7 @@ The repository contains a static site. No build command or package installation 
 ## Controls
 
 - Desktop: click **Begin the ascent**, then use **W/A/S/D** or arrow keys to walk. Move the mouse to look around. Press **Esc** to release the mouse.
-- Mobile: tap **Begin the ascent** (or tap the hero text area) to enter the 3D journey. Use the directional pad to walk and drag the look control to turn.
+- Mobile: tap **Begin the ascent** (or tap the hero text area) to enter the photo-immersive journey. Use the directional pad to walk and drag the look control to pan across the mountain scenes.
 - Use the sound button to enable or disable ambient audio.
 - Use the language button to switch between Sinhala and English.
 
@@ -43,10 +43,10 @@ The repository contains a static site. No build command or package installation 
 
 ## Important accuracy note
 
-This is an experimental digital interpretation, not a photogrammetric scan or a surveyed replica of Sri Pada. The mountain, path, stairs, shelters and summit structures are procedurally modelled. The represented Hatton–Nallathanniya route is illustrative; this site is not a navigation tool, GPS guide, official pilgrimage resource, or substitute for current local safety advice. Terrain, route geometry, landmarks and displayed altitude/progress are not surveyed measurements.
+This is an interactive photographic simulation, not a photogrammetric scan, live 360° capture, true free-roaming 3D replica or surveyed navigation system. Real photographs are cross-faded and given parallax, cloud, mist and dawn-light effects as the user progresses. Route movement and displayed altitude/progress are illustrative estimates, not surveyed measurements or GPS directions. Use current official/local trail guidance for a real pilgrimage.
 
 For a more photorealistic next phase, add licensed 360° panoramas, trail-level photography, a georeferenced terrain heightmap, accurate landmark locations and photogrammetry/3D scans where permissions allow.
 
 ## External dependencies
 
-Three.js is loaded from a primary and two fallback CDN sources at runtime. Google Fonts are loaded from Google Fonts. Wikimedia Commons images are loaded from their file endpoints. An internet connection is required for these external resources.
+Three.js is loaded from a primary and two fallback CDN sources at runtime. Google Fonts and six Wikimedia Commons photographs are loaded from their respective services. An internet connection is required.
