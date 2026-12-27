@@ -14,3 +14,15 @@ This experience uses real photographs of Sri Pada / Adam's Peak from Wikimedia C
 Licence reference: [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) and [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 Changes made: photographs are cropped, colour-graded, cross-faded and moved with a subtle parallax effect as part of an interactive photographic journey. The experience is an illustrative simulation, not an official 360° capture, photogrammetric model, surveyed trail or navigation aid.
+
+
+## Third-party interactive panorama
+
+The primary **Begin the ascent** action opens an externally hosted 360° panoramic route tour:
+
+- Creator/host: HikingTrailView
+- Route: Dalhousie / Nallathanniya – Adam's Peak
+- Capture date stated by the host: 19 March 2018
+- Original source: https://hikingtrailview.com/en/adams-peak-virtuelle-360-panoramatour/
+
+The tour remains hosted on the original provider's website and is embedded by reference. No third-party panorama images have been downloaded, copied or re-hosted in this repository. The 360° experience is a sequence of recorded panoramic viewpoints with directional arrows, not live footage or continuous 360° video. Conditions and facilities may have changed since the capture date. A direct link is always provided in case iframe embedding is blocked by the host or browser.
