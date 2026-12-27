@@ -1,5 +1,6 @@
-import * as THREE from 'three';
-import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+let THREE;
+let pointerLocked = false;
+const pointerUnlockListeners = [];
 
 const $ = (s) => document.querySelector(s);
 const ui = {
@@ -97,7 +98,22 @@ function init(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:1.8)); renderer.setSize(innerWidth,innerHeight);
   renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08;
   ui.scene.appendChild(renderer.domElement);
-  controls = new PointerLockControls(camera,renderer.domElement);
+  controls = {
+    lock(){ try { renderer.domElement.requestPointerLock?.(); } catch(err) { console.warn('Pointer lock unavailable', err); } },
+    unlock(){ if(document.pointerLockElement) document.exitPointerLock?.(); },
+    addEventListener(type, callback){ if(type==='unlock') pointerUnlockListeners.push(callback); }
+  };
+  document.addEventListener('pointerlockchange',()=>{
+    const locked=document.pointerLockElement===renderer.domElement;
+    const wasLocked=pointerLocked; pointerLocked=locked;
+    if(wasLocked&&!locked) pointerUnlockListeners.forEach(fn=>fn());
+  });
+  document.addEventListener('mousemove',e=>{
+    if(!pointerLocked||!started||paused)return;
+    camera.rotation.order='YXZ';
+    camera.rotation.y-=e.movementX*.0022;
+    camera.rotation.x=Math.max(-1.15,Math.min(1.15,camera.rotation.x-e.movementY*.0022));
+  });
   clock = new THREE.Clock();
   scene.add(new THREE.HemisphereLight(0xc8d9dc,0x243329,1.65));
   const moon = new THREE.DirectionalLight(0xe9d9b8,2.1); moon.position.set(-80,120,45); scene.add(moon);
@@ -135,54 +151,69 @@ function pathPoint(t){
 }
 function buildPath(){
   const pts=[]; for(let i=0;i<=180;i++)pts.push(pathPoint(i/180)); pathCurve=new THREE.CatmullRomCurve3(pts);
-  pathSamples=pathCurve.getPoints(800);
+  pathSamples=pathCurve.getPoints(500);
   const stairMat=new THREE.MeshStandardMaterial({color:0x766e5d,roughness:.97});
   const railMat=new THREE.MeshStandardMaterial({color:0x5b4933,roughness:.7,metalness:.12});
+  const dummy=new THREE.Object3D();
+  const stepMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,.22,.39),stairMat,280);
+  const postMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,1.1,.13),railMat,80);
+  const railMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.11,.11,1),railMat,186);
+  let postIndex=0,railIndex=0;
   for(let i=0;i<280;i++){
-    const p=pathCurve.getPoint(i/280), tangent=pathCurve.getTangent(i/400), angle=Math.atan2(tangent.x,tangent.z);
-    const step=new THREE.Mesh(new THREE.BoxGeometry(3.6,.22,.39),stairMat);step.position.copy(p);step.position.y-=.12;step.rotation.y=angle;scene.add(step);
-    if(i%7===0){
-      for(const side of [-1,1]){
-        const offset=new THREE.Vector3(Math.cos(angle)*side*2.2,0,-Math.sin(angle)*side*2.2);
-        const post=new THREE.Mesh(new THREE.BoxGeometry(.13,1.1,.13),railMat);post.position.copy(p).add(offset);post.position.y+=.36;scene.add(post);
-      }
+    const p=pathCurve.getPoint(i/280),tangent=pathCurve.getTangent(i/400),angle=Math.atan2(tangent.x,tangent.z);
+    dummy.position.copy(p);dummy.position.y-=.12;dummy.rotation.set(0,angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();stepMesh.setMatrixAt(i,dummy.matrix);
+    if(i%7===0)for(const side of [-1,1]){
+      const offset=new THREE.Vector3(Math.cos(angle)*side*2.2,.36,-Math.sin(angle)*side*2.2);
+      dummy.position.copy(p).add(offset);dummy.rotation.set(0,angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();postMesh.setMatrixAt(postIndex++,dummy.matrix);
     }
   }
   for(let i=0;i<279;i+=3){
     const a=pathCurve.getPoint(i/280),b=pathCurve.getPoint(Math.min(1,(i+3)/280));
-    const mid=a.clone().add(b).multiplyScalar(.5);const dir=b.clone().sub(a);
-    const angle=Math.atan2(dir.x,dir.z);
+    const mid=a.clone().add(b).multiplyScalar(.5),dir=b.clone().sub(a),angle=Math.atan2(dir.x,dir.z);
     for(const side of [-1,1]){
       const center=mid.clone().add(new THREE.Vector3(Math.cos(angle)*side*2.2,.9,-Math.sin(angle)*side*2.2));
-      const rail=new THREE.Mesh(new THREE.BoxGeometry(.11,.11,dir.length()+.03),railMat);rail.position.copy(center);rail.rotation.y=angle;scene.add(rail);
+      dummy.position.copy(center);dummy.rotation.set(0,angle,0);dummy.scale.set(1,1,dir.length()+.03);dummy.updateMatrix();railMesh.setMatrixAt(railIndex++,dummy.matrix);
     }
   }
+  stepMesh.instanceMatrix.needsUpdate=true;postMesh.instanceMatrix.needsUpdate=true;railMesh.instanceMatrix.needsUpdate=true;
+  scene.add(stepMesh,postMesh,railMesh);
   const rockMat=new THREE.MeshStandardMaterial({color:0x4f5c4e,roughness:1});
+  const rocks=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),rockMat,130);
   for(let i=0;i<130;i++){
-    const u=(i/130),p=pathCurve.getPoint(u),tan=pathCurve.getTangent(u),a=Math.atan2(tan.x,tan.z),side=i%2?1:-1;
-    const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.38,0),rockMat);
-    rock.position.copy(p).add(new THREE.Vector3(Math.cos(a)*side*(2.7+Math.random()*1.2),-.12,-Math.sin(a)*side*(2.7+Math.random()*1.2)));
-    rock.scale.y=.45+Math.random()*.6;scene.add(rock);
+    const p=pathCurve.getPoint(i/130),tan=pathCurve.getTangent(i/400),a=Math.atan2(tan.x,tan.z),side=i%2?1:-1;
+    dummy.position.copy(p).add(new THREE.Vector3(Math.cos(a)*side*(2.7+Math.random()*1.2),-.12,-Math.sin(a)*side*(2.7+Math.random()*1.2)));
+    const s=.25+Math.random()*.38;dummy.scale.set(s,s*(.45+Math.random()*.6),s);dummy.rotation.set(Math.random(),Math.random()*6,Math.random());dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix);
   }
+  rocks.instanceMatrix.needsUpdate=true;scene.add(rocks);
 }
 function buildForest(){
   const trunkMat=new THREE.MeshStandardMaterial({color:0x4c392a,roughness:1});
-  const leaves=[0x254b38,0x315840,0x3d6446,0x49694a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true}));
+  const leafMats=[0x254b38,0x315840,0x3d6446,0x49694a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true}));
+  const trunkGeometry=new THREE.CylinderGeometry(.13,.35,1,5),crownGeometry=new THREE.ConeGeometry(1,1,6);
+  const trunkMesh=new THREE.InstancedMesh(trunkGeometry,trunkMat,230);
+  const crownMeshes=leafMats.map(m=>new THREE.InstancedMesh(crownGeometry,m,290));
+  const counts=[0,0,0,0],dummy=new THREE.Object3D();
   for(let i=0;i<230;i++){
     const z=THREE.MathUtils.randFloat(-145,44),side=Math.random()<.5?-1:1;
     const x=side*THREE.MathUtils.randFloat(6,105)+Math.sin(z*.04)*8;
-    if(Math.abs(x)<8 && z<25 && z>-120)continue;
-    const y=terrainHeight(x,z)-2;
-    const h=THREE.MathUtils.randFloat(3.2,8.8),r=THREE.MathUtils.randFloat(1.25,3.5);
-    const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13,.35,h*.48,5),trunkMat);trunk.position.set(x,y+h*.24,z);scene.add(trunk);
-    const crown=new THREE.Mesh(new THREE.ConeGeometry(r,h*.88,6),leaves[(Math.random()*leaves.length)|0]);crown.position.set(x,y+h*.75,z);crown.rotation.y=Math.random()*6.28;scene.add(crown);
-    if(i%5===0){const crown2=new THREE.Mesh(new THREE.ConeGeometry(r*.76,h*.65,6),leaves[(Math.random()*leaves.length)|0]);crown2.position.set(x,y+h*1.12,z);scene.add(crown2);}
+    if(Math.abs(x)<8&&z<25&&z>-120)continue;
+    const y=terrainHeight(x,z)-2,h=THREE.MathUtils.randFloat(3.2,8.8),r=THREE.MathUtils.randFloat(1.25,3.5);
+    dummy.position.set(x,y+h*.24,z);dummy.scale.set(1,h*.48,1);dummy.rotation.set(0,0,0);dummy.updateMatrix();trunkMesh.setMatrixAt(i,dummy.matrix);
+    const leafIndex=(Math.random()*4)|0;
+    dummy.position.set(x,y+h*.75,z);dummy.scale.set(r,h*.88,r);dummy.rotation.set(0,Math.random()*6.28,0);dummy.updateMatrix();crownMeshes[leafIndex].setMatrixAt(counts[leafIndex]++,dummy.matrix);
+    if(i%5===0){
+      dummy.position.set(x,y+h*1.12,z);dummy.scale.set(r*.76,h*.65,r*.76);dummy.rotation.set(0,Math.random()*6.28,0);dummy.updateMatrix();crownMeshes[leafIndex].setMatrixAt(counts[leafIndex]++,dummy.matrix);
+    }
   }
+  trunkMesh.instanceMatrix.needsUpdate=true;scene.add(trunkMesh);
+  crownMeshes.forEach((mesh,i)=>{mesh.count=counts[i];mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);});
   const shrubMat=new THREE.MeshStandardMaterial({color:0x55734e,roughness:1,flatShading:true});
+  const shrubs=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),shrubMat,150);
   for(let i=0;i<150;i++){
-    const z=THREE.MathUtils.randFloat(-120,25),x=(Math.random()<.5?-1:1)*THREE.MathUtils.randFloat(3,16);
-    const y=terrainHeight(x,z)-1.7;const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(THREE.MathUtils.randFloat(.4,1.2),1),shrubMat);shrub.position.set(x,y,z);shrub.scale.set(1,.6,1.2);scene.add(shrub);
+    const z=THREE.MathUtils.randFloat(-120,25),x=(Math.random()<.5?-1:1)*THREE.MathUtils.randFloat(3,16),y=terrainHeight(x,z)-1.7,s=THREE.MathUtils.randFloat(.4,1.2);
+    dummy.position.set(x,y,z);dummy.scale.set(s,s*.6,s*1.2);dummy.rotation.y=Math.random()*6.28;dummy.updateMatrix();shrubs.setMatrixAt(i,dummy.matrix);
   }
+  shrubs.instanceMatrix.needsUpdate=true;scene.add(shrubs);
 }
 function buildLandmarks(){
   const wood=new THREE.MeshStandardMaterial({color:0x5b442d,roughness:.85});
@@ -211,10 +242,12 @@ function buildLandmarks(){
 }
 function buildAtmosphere(){
   const cloudMat=new THREE.MeshBasicMaterial({color:0xe2e8e3,transparent:true,opacity:.16,depthWrite:false});
+  const clouds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,7),cloudMat,32),dummy=new THREE.Object3D();
   for(let i=0;i<32;i++){
-    const c=new THREE.Mesh(new THREE.SphereGeometry(THREE.MathUtils.randFloat(5,15),10,7),cloudMat);
-    c.position.set(THREE.MathUtils.randFloat(-120,120),THREE.MathUtils.randFloat(12,40),THREE.MathUtils.randFloat(-160,40));c.scale.set(1,.26,1.6);scene.add(c);
+    dummy.position.set(THREE.MathUtils.randFloat(-120,120),THREE.MathUtils.randFloat(12,40),THREE.MathUtils.randFloat(-160,40));
+    const s=THREE.MathUtils.randFloat(5,15);dummy.scale.set(s,s*.26,s*1.6);dummy.updateMatrix();clouds.setMatrixAt(i,dummy.matrix);
   }
+  clouds.instanceMatrix.needsUpdate=true;scene.add(clouds);
 }
 function progress(){
   const p=camera.position; let nearest=0,dist=Infinity;
@@ -295,4 +328,33 @@ lookPad.addEventListener('pointerdown',e=>{lookLast={x:e.clientX,y:e.clientY};lo
 lookPad.addEventListener('pointermove',e=>{if(!lookLast||!started||paused)return;const dx=e.clientX-lookLast.x,dy=e.clientY-lookLast.y;lookLast={x:e.clientX,y:e.clientY};camera.rotation.order='YXZ';camera.rotation.y-=dx*.006;camera.rotation.x=Math.max(-1.15,Math.min(1.15,camera.rotation.x-dy*.0045));});
 lookPad.addEventListener('pointerup',()=>lookLast=null);lookPad.addEventListener('pointercancel',()=>lookLast=null);
 
-applyLanguage();init();
+async function loadThree(){
+  const sources=[
+    'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+    'https://unpkg.com/three@0.160.0/build/three.module.js',
+    'https://esm.sh/three@0.160.0'
+  ];
+  let lastError;
+  for(const source of sources){try{return await import(source);}catch(error){lastError=error;console.warn('3D engine source failed:',source,error);}}
+  throw lastError||new Error('Unable to load the 3D engine.');
+}
+function showStartupError(error){
+  console.error('Sri Pada experience could not start:',error);
+  ui.loading.classList.add('hidden');
+  const notice=document.createElement('div');
+  notice.className='startup-error';
+  notice.innerHTML='<div class="startup-error-card"><span class="startup-error-mark">!</span><h2>3D experience could not start</h2><p>The browser could not load the 3D scene. Check your internet connection, reload the page, or try the latest Google Chrome with hardware acceleration enabled.</p><button type="button" id="retryExperience">Try again</button><small>Technical detail: '+String(error?.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</small></div>';
+  document.body.appendChild(notice);
+  $('#retryExperience').addEventListener('click',()=>location.reload());
+}
+async function boot(){
+  applyLanguage();
+  try{
+    THREE=await loadThree();
+    init();
+    window.__sripadaReady=true;
+    ui.loading.classList.add('hidden');
+    clearTimeout(window.__sripadaBootWatchdog);
+  }catch(error){showStartupError(error);}
+}
+boot();
