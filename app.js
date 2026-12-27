@@ -112,6 +112,7 @@ function init(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:1.8)); renderer.setSize(innerWidth,innerHeight);
   renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.08;
   ui.scene.appendChild(renderer.domElement);
+  bindSceneTouchLook();
   controls = {
     lock(){ try { renderer.domElement.requestPointerLock?.(); } catch(err) { console.warn('Pointer lock unavailable', err); } },
     unlock(){ if(document.pointerLockElement) document.exitPointerLock?.(); },
@@ -421,24 +422,31 @@ window.addEventListener('blur',()=>{
   Object.keys(moveTouch).forEach(key=>moveTouch[key]=false);
   touchButtons.forEach(btn=>btn.classList.remove('is-pressed'));
 });
-// Drag directly on the landscape to look around; keep the HUD and D-pad interactive.
+// Landscape drag controls are bound only after the WebGL canvas exists.
 let sceneLookPointer=null;
-renderer?.domElement?.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
-  if(e.target.closest?.('.mobile-controls,.hud-left,.hud-right,.topbar,.modal,.credits,.credits-panel'))return;
-  sceneLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
-  try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
-},{passive:true});
-renderer?.domElement?.addEventListener('pointermove',e=>{
-  if(!sceneLookPointer||sceneLookPointer.id!==e.pointerId||!started||paused)return;
-  const dx=e.clientX-sceneLookPointer.x,dy=e.clientY-sceneLookPointer.y;
-  sceneLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
-  camera.rotation.order='YXZ';
-  camera.rotation.y-=dx*.0048;
-  camera.rotation.x=Math.max(-1.05,Math.min(1.05,camera.rotation.x-dy*.0035));
-});
-renderer?.domElement?.addEventListener('pointerup',()=>sceneLookPointer=null);
-renderer?.domElement?.addEventListener('pointercancel',()=>sceneLookPointer=null);
+function bindSceneTouchLook(){
+  const canvas=renderer?.domElement;
+  if(!canvas||canvas.dataset.touchLookBound==='true')return;
+  canvas.dataset.touchLookBound='true';
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
+    if(e.target.closest?.('.mobile-controls,.hud-left,.hud-right,.topbar,.modal,.credits,.credits-panel'))return;
+    sceneLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  },{passive:true});
+  canvas.addEventListener('pointermove',e=>{
+    if(!sceneLookPointer||sceneLookPointer.id!==e.pointerId||!started||paused)return;
+    const dx=e.clientX-sceneLookPointer.x,dy=e.clientY-sceneLookPointer.y;
+    sceneLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+    camera.rotation.order='YXZ';
+    camera.rotation.y-=dx*.0048;
+    camera.rotation.x=Math.max(-1.05,Math.min(1.05,camera.rotation.x-dy*.0035));
+  });
+  const stopLook=e=>{if(!e||sceneLookPointer?.id===e.pointerId)sceneLookPointer=null;};
+  canvas.addEventListener('pointerup',stopLook);
+  canvas.addEventListener('pointercancel',stopLook);
+  canvas.addEventListener('lostpointercapture',stopLook);
+}
 const lookPad=$('.look-ring');let lookLast=null;
 lookPad.addEventListener('pointerdown',e=>{e.preventDefault();lookLast={x:e.clientX,y:e.clientY};try{lookPad.setPointerCapture(e.pointerId);}catch(_){}},{passive:false});
 lookPad.addEventListener('pointermove',e=>{if(!lookLast||!started||paused)return;const dx=e.clientX-lookLast.x,dy=e.clientY-lookLast.y;lookLast={x:e.clientX,y:e.clientY};camera.rotation.order='YXZ';camera.rotation.y-=dx*.006;camera.rotation.x=Math.max(-1.15,Math.min(1.15,camera.rotation.x-dy*.0045));});
