@@ -12,19 +12,17 @@ A mobile-friendly, bilingual 3D browser experience inspired by the Sri Pada pilg
 - Ambient wind sound and a summit bell generated locally with the Web Audio API.
 - Photographic references from Wikimedia Commons, with attribution links in the interface and in `CREDITS.md`.
 - No backend, account, or API key required.
+- Optimized instanced geometry for lighter mobile rendering and a visible startup fallback if WebGL/CDN loading fails.
 
 ## Open the site
 
-Once GitHub Pages is enabled and the deployment has completed:
-
 **https://nightowl-vpn.github.io/-sripada-immersive/**
 
-## Enable GitHub Pages (one-time setup)
+## GitHub Pages deployment
 
-1. Open this repository's **Settings → Pages**.
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. The repository already contains a deployment workflow at `.github/workflows/deploy.yml`. After selecting GitHub Actions, open the **Actions** tab and rerun the latest **Deploy Sri Pada to GitHub Pages** workflow (or push another commit).
-4. When the workflow succeeds, open the live URL shown in the Pages settings.
+Pages should be configured to use **GitHub Actions** under repository **Settings → Pages → Build and deployment → Source**.
+
+The repository includes the official-style deployment workflow at `.github/workflows/static.yml`. It deploys the static site automatically on pushes to `main`, or can be started manually from **Actions → Deploy static content to Pages → Run workflow**.
 
 The repository contains a static site. No build command or package installation is required.
 
@@ -41,6 +39,7 @@ The repository contains a static site. No build command or package installation 
 - `styles.css` — responsive visual design and mobile layout.
 - `app.js` — Three.js scene, movement, controls, audio and language switching.
 - `CREDITS.md` — photo attribution and licence references.
+- `.github/workflows/static.yml` — automatic GitHub Pages deployment.
 
 ## Important accuracy note
 
@@ -50,4 +49,4 @@ For a more photorealistic next phase, add licensed 360° panoramas, trail-level 
 
 ## External dependencies
 
-Three.js and its PointerLockControls module are loaded from jsDelivr at runtime. Google Fonts are loaded from Google Fonts. Wikimedia Commons images are loaded from their file endpoints. An internet connection is required for these external resources.
+Three.js is loaded from a primary and two fallback CDN sources at runtime. Google Fonts are loaded from Google Fonts. Wikimedia Commons images are loaded from their file endpoints. An internet connection is required for these external resources.
