@@ -4,7 +4,7 @@ A mobile-first bilingual Sri Pada experience whose main action opens an authenti
 
 ## Features
 
-- Main experience: an in-page 360° panoramic tour hosted by HikingTrailView, captured on 19 March 2018; users drag to look and follow green arrows uphill (yellow arrows lead down). A direct open-in-new-tab fallback is provided if a browser blocks embedding.
+- Main experience: an in-page 360° panoramic route tour hosted by HikingTrailView, captured on 19 March 2018; users scroll to the tour, drag to look and follow green arrows uphill (yellow arrows lead down). A direct open-in-new-tab link is provided in case the host blocks embedding.
 - Desktop keyboard and mouse controls (W/A/S/D or arrow keys; mouse to look).
 - Mobile touch movement and look controls.
 - Sinhala / English interface toggle.
@@ -49,4 +49,4 @@ For a more photorealistic next phase, add licensed 360° panoramas, trail-level 
 
 ## External dependencies
 
-The 360° route is hosted by HikingTrailView and embedded by reference; the original content and panorama viewer remain on the host's servers. If embedding is blocked by the host or browser, use the direct link shown on the page. The landing page and tour launcher do not require WebGL or Three.js.
+The 360° route is hosted by HikingTrailView and embedded by reference; the original content and panorama viewer remain on the host's servers. The host states that the panoramic tour was captured on 19 March 2018. It is a sequence of recorded panorama viewpoints, not continuous video or a live 3D reconstruction. If embedding is blocked by the host or browser, use the direct link shown in the tour header. The landing page and tour launcher do not require WebGL or Three.js.
