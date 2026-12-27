@@ -259,11 +259,34 @@ function updateHud(){
   ui.altitude.textContent=Math.round(1250+993*p).toLocaleString()+' m';refreshLandmark();
   if(p>.985&&!completed){completed=true;ui.arrivalModal.classList.remove('hidden');pauseGame(true);playBell();}
 }
-function startGame(){
-  if(started){pauseGame(false);return;} started=true;ui.intro.classList.add('hidden');ui.hud.classList.remove('hidden');
-  camera.position.copy(pathCurve.getPoint(.01));camera.position.y+=1.7;camera.position.z+=.8;
-  if(innerWidth>700){controls.lock();ui.centerHint.classList.add('hidden');}else{ui.centerHint.classList.add('hidden');}
-  if(soundOn)startAmbient();
+function startGame(event){
+  if(event){event.preventDefault?.();event.stopPropagation?.();}
+  if(started){if(paused)pauseGame(false);return;}
+  try{
+    if(!renderer||!camera||!pathCurve||!pathSamples.length) throw new Error('The 3D mountain is not ready yet. Please reload the page.');
+    started=true;
+    paused=false;
+    camera.position.copy(pathCurve.getPoint(.01));
+    camera.position.y+=1.7;
+    camera.position.z+=.8;
+    camera.rotation.set(0,0,0);
+    ui.intro.classList.add('hidden');
+    ui.hud.classList.remove('hidden');
+    ui.hud.style.zIndex='7';
+    ui.hud.setAttribute('aria-hidden','false');
+    if(innerWidth>700){
+      ui.centerHint.classList.add('hidden');
+      controls.lock();
+    }else{
+      ui.centerHint.classList.remove('hidden');
+      ui.centerHint.innerHTML='<span class="keycap">▲</span><span>පහළ ඇති ඊතල ඔබා ඉදිරියට යන්න</span>';
+    }
+    updateHud();
+    if(soundOn)startAmbient();
+  }catch(error){
+    started=false;
+    showStartupError(error);
+  }
 }
 function pauseGame(show=true){
   paused=show;if(show){controls?.unlock();ui.pauseModal.classList.remove('hidden');}else{ui.pauseModal.classList.add('hidden');if(innerWidth>700)controls.lock();}
@@ -309,7 +332,16 @@ function startAmbient(){initAudio();audioCtx.resume();ambientGain.gain.setTarget
 function stopAmbient(){if(ambientGain&&audioCtx)ambientGain.gain.setTargetAtTime(0,audioCtx.currentTime,.4);}
 function playBell(){if(!soundOn)return;initAudio();audioCtx.resume();const now=audioCtx.currentTime;[0,2.7].forEach((offset)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(512,now+offset);osc.frequency.exponentialRampToValueAtTime(480,now+offset+3);gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(.17,now+offset+.03);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+4.5);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+offset);osc.stop(now+offset+4.6);});}
 
+// Mobile browsers may delay/suppress synthetic click after touch. Start on pointerup and keep click as an accessibility fallback.
+ui.start.addEventListener('pointerup',startGame,{passive:false});
 ui.start.addEventListener('click',startGame);
+ui.intro.addEventListener('pointerup',event=>{
+  if(event.target.closest('button,a')) return;
+  if(event.pointerType==='touch'||event.pointerType==='pen') startGame(event);
+},{passive:false});
+ui.start.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();startGame(event);}
+});
 $('#pauseBtn').addEventListener('click',()=>pauseGame(true));$('#continueBtn').addEventListener('click',()=>pauseGame(false));
 $('#restartBtn').addEventListener('click',resetGame);$('#startOverBtn').addEventListener('click',resetGame);$('#lookAgainBtn').addEventListener('click',()=>{ui.arrivalModal.classList.add('hidden');ui.pauseModal.classList.add('hidden');paused=false;if(innerWidth>700)controls.lock();});
 $('#mapBtn').addEventListener('click',()=>{paused=true;controls?.unlock();ui.mapModal.classList.remove('hidden');});
@@ -320,11 +352,22 @@ $('#creditsBtn').addEventListener('click',()=>$('#creditsPanel').classList.toggl
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&started&&!paused&&!completed&&innerWidth<=700)pauseGame(true);});
 document.addEventListener('keyup',e=>{keys[e.code]=false;});
 document.querySelectorAll('[data-move]').forEach(btn=>{
-  const key=btn.dataset.move;const down=e=>{e.preventDefault();moveTouch[key]=true;};const up=e=>{e.preventDefault();moveTouch[key]=false;};
-  btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);
+  const key=btn.dataset.move;
+  const down=e=>{
+    e.preventDefault();
+    moveTouch[key]=true;
+    try{btn.setPointerCapture(e.pointerId);}catch(_){}
+  };
+  const up=e=>{e.preventDefault();moveTouch[key]=false;};
+  btn.addEventListener('pointerdown',down,{passive:false});
+  btn.addEventListener('pointerup',up,{passive:false});
+  btn.addEventListener('pointercancel',up,{passive:false});
+  btn.addEventListener('lostpointercapture',()=>{moveTouch[key]=false;});
 });
+window.addEventListener('pointerup',()=>{Object.keys(moveTouch).forEach(key=>moveTouch[key]=false);});
+window.addEventListener('blur',()=>{Object.keys(moveTouch).forEach(key=>moveTouch[key]=false);});
 const lookPad=$('.look-ring');let lookLast=null;
-lookPad.addEventListener('pointerdown',e=>{lookLast={x:e.clientX,y:e.clientY};lookPad.setPointerCapture(e.pointerId);});
+lookPad.addEventListener('pointerdown',e=>{e.preventDefault();lookLast={x:e.clientX,y:e.clientY};try{lookPad.setPointerCapture(e.pointerId);}catch(_){}},{passive:false});
 lookPad.addEventListener('pointermove',e=>{if(!lookLast||!started||paused)return;const dx=e.clientX-lookLast.x,dy=e.clientY-lookLast.y;lookLast={x:e.clientX,y:e.clientY};camera.rotation.order='YXZ';camera.rotation.y-=dx*.006;camera.rotation.x=Math.max(-1.15,Math.min(1.15,camera.rotation.x-dy*.0045));});
 lookPad.addEventListener('pointerup',()=>lookLast=null);lookPad.addEventListener('pointercancel',()=>lookLast=null);
 
