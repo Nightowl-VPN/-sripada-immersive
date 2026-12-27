@@ -59,3 +59,29 @@
   .credits{bottom:8px}
 }
 @media(max-height:760px) and (max-width:700px){.photo-caption{bottom:184px}.mobile-controls{bottom:38px}.center-hint{bottom:145px}}
+
+/* Final mobile touch control refinement */
+.move-pad{padding:10px;border:1px solid rgba(239,225,190,.2);border-radius:26px;background:rgba(4,15,11,.55);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);box-shadow:0 12px 35px rgba(0,0,0,.24)}
+.move-pad>button,.move-pad div button{width:54px;height:54px;min-width:54px;min-height:54px;border-radius:17px;border:1px solid rgba(237,219,174,.27);background:linear-gradient(145deg,rgba(31,52,42,.9),rgba(5,18,13,.92));color:#f3e4bd;font-size:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 12px rgba(0,0,0,.22);transition:transform .09s,background .12s,border-color .12s}
+.move-pad>button{margin-bottom:5px}
+.move-pad div{gap:5px}
+.move-pad button.is-pressed,.move-pad button:active{transform:scale(.92);background:linear-gradient(145deg,#d9bd7e,#aa8750);color:#142219;border-color:#f2db9f}
+.look-pad{padding:9px;border:1px solid rgba(239,225,190,.18);border-radius:25px;background:rgba(4,15,11,.42);backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px)}
+.look-ring{width:88px;height:88px;border-radius:50%;border:1px solid rgba(240,220,171,.48);background:radial-gradient(circle at 50% 45%,rgba(221,195,137,.14),rgba(6,19,14,.78) 67%);box-shadow:inset 0 0 0 7px rgba(255,255,255,.025),0 6px 20px #0003;display:grid;place-items:center;touch-action:none}
+.look-knob{width:42px;height:42px;border:1px solid rgba(240,220,171,.48);border-radius:50%;display:grid;place-items:center;color:#f0d9a2;font-size:21px;background:rgba(216,187,124,.08);box-shadow:0 0 18px rgba(216,187,124,.12);pointer-events:none}
+.control-hint{font-size:7px;letter-spacing:.15em;color:rgba(223,231,218,.65)}
+.photo-caption{bottom:214px}
+@media(max-width:700px){
+  .mobile-controls{bottom:45px;padding:0 13px;align-items:end}
+  .move-pad{padding:8px;border-radius:22px}
+  .move-pad>button,.move-pad div button{width:52px;height:52px;min-width:52px;min-height:52px;border-radius:16px}
+  .look-pad{padding:8px;border-radius:22px}
+  .look-ring{width:84px;height:84px}
+  .photo-caption{bottom:218px}
+  .center-hint{bottom:166px}
+}
+@media(max-width:390px){
+  .move-pad>button,.move-pad div button{width:47px;height:47px;min-width:47px;min-height:47px}
+  .look-ring{width:76px;height:76px}
+  .mobile-controls{padding:0 9px}
+}
