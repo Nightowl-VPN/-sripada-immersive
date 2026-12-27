@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261227-6">
+  <link rel="stylesheet" href="styles.css?v=20261227-7">
 </head>
 <body>
   <main id="app">
@@ -52,6 +52,7 @@
         </div>
         <button class="start-btn" id="startBtn" type="button" aria-label="Begin the authentic Sri Pada 360 degree walk"><span data-i18n="begin">Begin the ascent</span><b>↗</b></button>
         <p class="microcopy" data-i18n="startHint">Explore the recorded real trail in 360° · Drag to look and follow the green arrows uphill</p>
+        <p class="microcopy route-sequence" data-i18n="routeSequence">Nallathanniya → tea-estate path → Japanese Peace Pagoda → Gangule Thenna → Seetha Gangula → Idikatu Pana → Mahagiridamba → summit</p>
         <p class="microcopy route-sequence" data-i18n="routeSequence">Nallathanniya → tea-estate path → Japanese Peace Pagoda → Seetha Gangula → Idikatupana → Mahagiridamba → summit</p>
       </div>
       <div class="intro-bottom"><span>06°48′ N &nbsp; 80°30′ E</span><span data-i18n="scrollHint">A DIGITAL PILGRIMAGE EXPERIENCE</span></div>
@@ -73,11 +74,6 @@
       </div>
       <div class="real-tour-frame">
         <iframe id="realTourFrame" title="HikingTrailView interactive Sri Pada 360 degree panoramic trail tour" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; accelerometer; gyroscope; autoplay; xr-spatial-tracking" allowfullscreen></iframe>
-        <div class="tour-fallback" id="tourFallback">
-          <strong>Tour not visible inside this browser?</strong>
-          <span>Open the original 360° route directly. The host page may block embedded viewing on some browsers.</span>
-          <a href="https://hikingtrailview.com/en/adams-peak-virtuelle-360-panoramatour/" target="_blank" rel="noopener noreferrer">Open original panoramic tour ↗</a>
-        </div>
       </div>
       <footer class="real-tour-footer">
         <span data-i18n="tourDate">Panoramic route recorded 19 March 2018 · Hosted by HikingTrailView</span>
@@ -184,6 +180,6 @@
     window.addEventListener('error',function(e){console.error('Page error:',e.message);});
     window.addEventListener('unhandledrejection',function(e){console.error('Startup rejection:',e.reason);});
   </script>
-  <script type="module" src="app.js?v=20261227-6"></script>
+  <script type="module" src="app.js?v=20261227-7"></script>
 </body>
 </html>
