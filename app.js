@@ -66,6 +66,17 @@ const text = {
 let language = 'en';
 let scene, camera, renderer, controls, clock;
 let terrain, pathCurve, pathSamples = [], keys = {}, moveTouch = {};
+let photoFrames = [], currentPhotoStage = -1, activePhotoFrame = 0, photoParticles = [], footstepClock = 0;
+const photoWorld = document.getElementById('photoWorld');
+const photoStages = [
+  {at:0, image:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Adams_peak_sripada_footpath.jpg/1280px-Adams_peak_sripada_footpath.jpg',position:'50% 58%',title:{en:'The first steps · Nallathanniya',si:'පළමු පියවර · නල්ලතන්නිය'},detail:{en:'The stone stairway begins beneath the forest canopy.',si:'වන වියන යටින් ගල් පඩිපෙළ ආරම්භ වේ.'}},
+  {at:.17, image:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Adams_peak_sripada_footpath_to_climb.jpg/1280px-Adams_peak_sripada_footpath_to_climb.jpg',position:'50% 54%',title:{en:'The pilgrim trail',si:'වන්දනා මාවත'},detail:{en:'Prayer flags move in the mountain breeze as the peak rises ahead.',si:'කඳු සුළඟේ ලෙළදෙන පඬුරු කොඩි අතරින් කඳු මුදුන දිස්වේ.'}},
+  {at:.36, image:'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Sri_Lanka%2C_Slopes_of_misty_Sri_Pada.jpg/1280px-Sri_Lanka%2C_Slopes_of_misty_Sri_Pada.jpg',position:'52% 55%',title:{en:'Into the cloud forest',si:'මීදුම් වනාන්තරය තුළට'},detail:{en:'Moist air drifts across the wild slopes of the sacred mountain.',si:'සමනොළ කඳු බෑවුම් මතින් තෙත් මීදුම සෙමින් ගලා යයි.'}},
+  {at:.56, image:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Mist_spreads_throughout_mountains_in_the_morning.jpg/1280px-Mist_spreads_throughout_mountains_in_the_morning.jpg',position:'50% 53%',title:{en:'Above the cloud line',si:'වලාකුළු තීරයට ඉහළින්'},detail:{en:'The valley disappears beneath a moving ocean of cloud.',si:'පහළ නිම්නය ගලා යන වලාකුළු සාගරයක් යට සැඟවෙයි.'}},
+  {at:.79, image:'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Scenery-srilanka.jpg/1280px-Scenery-srilanka.jpg',position:'50% 52%',title:{en:'The high mountain dawn',si:'කඳු මුදුනේ අරුණෝදය'},detail:{en:'The first light reveals layer upon layer of distant mountain ridges.',si:'පළමු හිරු කිරණ ඈත කඳු වැටි එකින් එක විවර කරයි.'}},
+  {at:.93, image:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Bells-sripada.jpg/1280px-Bells-sripada.jpg',position:'50% 48%',title:{en:'The sacred summit',si:'සිරිපා පුණ්‍ය භූමිය'},detail:{en:'Summit bells look out across the great sea of clouds.',si:'සිරිපා මුදුනේ ඝණ්ඨාර වලාකුළු සාගරය දෙස බලා සිටී.'}}
+];
+
 let started = false, completed = false, soundOn = false, paused = false;
 let audioCtx = null, ambientGain = null;
 const WORLD = { startZ: 26, endZ: -118, playerSpeed: 4.25 };
@@ -118,7 +129,7 @@ function init(){
   scene.add(new THREE.HemisphereLight(0xc8d9dc,0x243329,1.65));
   const moon = new THREE.DirectionalLight(0xe9d9b8,2.1); moon.position.set(-80,120,45); scene.add(moon);
   const rim = new THREE.DirectionalLight(0x8bb6af,1.2); rim.position.set(90,45,-80); scene.add(rim);
-  buildTerrain(); buildPath(); buildForest(); buildLandmarks(); buildAtmosphere();
+  buildPath(); buildPhotoAtmosphere(); photoFrames=[$('#photoFrameA'),$('#photoFrameB')]; updatePhotoScene(0,true);
   window.addEventListener('resize',onResize);
   controls.addEventListener('unlock',()=>{ if(started&&!paused&&!completed){ paused=true; ui.pauseModal.classList.remove('hidden'); } });
   requestAnimationFrame(animate);
@@ -150,41 +161,12 @@ function pathPoint(t){
   return new THREE.Vector3(x,y,z);
 }
 function buildPath(){
-  const pts=[]; for(let i=0;i<=180;i++)pts.push(pathPoint(i/180)); pathCurve=new THREE.CatmullRomCurve3(pts);
-  pathSamples=pathCurve.getPoints(500);
-  const stairMat=new THREE.MeshStandardMaterial({color:0x766e5d,roughness:.97});
-  const railMat=new THREE.MeshStandardMaterial({color:0x5b4933,roughness:.7,metalness:.12});
-  const dummy=new THREE.Object3D();
-  const stepMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,.22,.39),stairMat,280);
-  const postMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,1.1,.13),railMat,80);
-  const railMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.11,.11,1),railMat,186);
-  let postIndex=0,railIndex=0;
-  for(let i=0;i<280;i++){
-    const p=pathCurve.getPoint(i/280),tangent=pathCurve.getTangent(i/400),angle=Math.atan2(tangent.x,tangent.z);
-    dummy.position.copy(p);dummy.position.y-=.12;dummy.rotation.set(0,angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();stepMesh.setMatrixAt(i,dummy.matrix);
-    if(i%7===0)for(const side of [-1,1]){
-      const offset=new THREE.Vector3(Math.cos(angle)*side*2.2,.36,-Math.sin(angle)*side*2.2);
-      dummy.position.copy(p).add(offset);dummy.rotation.set(0,angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();postMesh.setMatrixAt(postIndex++,dummy.matrix);
-    }
-  }
-  for(let i=0;i<279;i+=3){
-    const a=pathCurve.getPoint(i/280),b=pathCurve.getPoint(Math.min(1,(i+3)/280));
-    const mid=a.clone().add(b).multiplyScalar(.5),dir=b.clone().sub(a),angle=Math.atan2(dir.x,dir.z);
-    for(const side of [-1,1]){
-      const center=mid.clone().add(new THREE.Vector3(Math.cos(angle)*side*2.2,.9,-Math.sin(angle)*side*2.2));
-      dummy.position.copy(center);dummy.rotation.set(0,angle,0);dummy.scale.set(1,1,dir.length()+.03);dummy.updateMatrix();railMesh.setMatrixAt(railIndex++,dummy.matrix);
-    }
-  }
-  stepMesh.instanceMatrix.needsUpdate=true;postMesh.instanceMatrix.needsUpdate=true;railMesh.instanceMatrix.needsUpdate=true;
-  scene.add(stepMesh,postMesh,railMesh);
-  const rockMat=new THREE.MeshStandardMaterial({color:0x4f5c4e,roughness:1});
-  const rocks=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),rockMat,130);
-  for(let i=0;i<130;i++){
-    const p=pathCurve.getPoint(i/130),tan=pathCurve.getTangent(i/400),a=Math.atan2(tan.x,tan.z),side=i%2?1:-1;
-    dummy.position.copy(p).add(new THREE.Vector3(Math.cos(a)*side*(2.7+Math.random()*1.2),-.12,-Math.sin(a)*side*(2.7+Math.random()*1.2)));
-    const s=.25+Math.random()*.38;dummy.scale.set(s,s*(.45+Math.random()*.6),s);dummy.rotation.set(Math.random(),Math.random()*6,Math.random());dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix);
-  }
-  rocks.instanceMatrix.needsUpdate=true;scene.add(rocks);
+  // Survey-inspired progression spline: used for movement and progress only.
+  // Real visual scenery is supplied by licensed Sri Pada photographs.
+  const pts=[];
+  for(let i=0;i<=180;i++)pts.push(pathPoint(i/180));
+  pathCurve=new THREE.CatmullRomCurve3(pts);
+  pathSamples=pathCurve.getPoints(600);
 }
 function buildForest(){
   const trunkMat=new THREE.MeshStandardMaterial({color:0x4c392a,roughness:1});
@@ -240,14 +222,52 @@ function buildLandmarks(){
   shrine.position.set(top.x,top.y,top.z-10);scene.add(shrine);
   const footprint=new THREE.Mesh(new THREE.BoxGeometry(1.1,.1,1.8),new THREE.MeshStandardMaterial({color:0xd9c9a1,roughness:.6}));footprint.position.set(top.x,top.y+.08,top.z-4);footprint.rotation.y=.2;scene.add(footprint);
 }
-function buildAtmosphere(){
-  const cloudMat=new THREE.MeshBasicMaterial({color:0xe2e8e3,transparent:true,opacity:.16,depthWrite:false});
-  const clouds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,7),cloudMat,32),dummy=new THREE.Object3D();
-  for(let i=0;i<32;i++){
-    dummy.position.set(THREE.MathUtils.randFloat(-120,120),THREE.MathUtils.randFloat(12,40),THREE.MathUtils.randFloat(-160,40));
-    const s=THREE.MathUtils.randFloat(5,15);dummy.scale.set(s,s*.26,s*1.6);dummy.updateMatrix();clouds.setMatrixAt(i,dummy.matrix);
+function buildPhotoAtmosphere(){
+  // Soft camera-space mist sprites add depth without the low-poly tree/rock look.
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  const gradient=ctx.createRadialGradient(128,128,8,128,128,126);
+  gradient.addColorStop(0,'rgba(255,255,255,.62)');
+  gradient.addColorStop(.28,'rgba(240,247,244,.34)');
+  gradient.addColorStop(.62,'rgba(230,240,236,.10)');
+  gradient.addColorStop(1,'rgba(230,240,236,0)');
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,256,256);
+  const texture=new THREE.CanvasTexture(canvas);
+  for(let i=0;i<16;i++){
+    const material=new THREE.SpriteMaterial({map:texture,transparent:true,opacity:THREE.MathUtils.randFloat(.025,.10),depthWrite:false,blending:THREE.NormalBlending});
+    const sprite=new THREE.Sprite(material);
+    sprite.position.set(THREE.MathUtils.randFloat(-34,34),THREE.MathUtils.randFloat(-7,14),THREE.MathUtils.randFloat(-26,-8));
+    const size=THREE.MathUtils.randFloat(8,24);sprite.scale.set(size,size*.52,1);
+    sprite.userData={speed:THREE.MathUtils.randFloat(.12,.48),baseOpacity:material.opacity,phase:Math.random()*6.28};
+    scene.add(sprite);photoParticles.push(sprite);
   }
-  clouds.instanceMatrix.needsUpdate=true;scene.add(clouds);
+}
+function updatePhotoScene(p,force=false){
+  if(!photoFrames.length)return;
+  let index=photoStages.findIndex((stage,i)=>p>=stage.at && p<(photoStages[i+1]?.at??1.01));
+  if(index<0)index=photoStages.length-1;
+  if(force||index!==currentPhotoStage){
+    const next=activePhotoFrame===0?1:0;
+    const frame=photoFrames[next],stage=photoStages[index];
+    frame.style.backgroundImage='url("'+stage.image+'")';
+    frame.style.backgroundPosition=stage.position;
+    frame.classList.add('is-active');
+    photoFrames[activePhotoFrame].classList.remove('is-active');
+    activePhotoFrame=next;currentPhotoStage=index;
+    const label=language==='si'?stage.title.si:stage.title.en;
+    const detail=language==='si'?stage.detail.si:stage.detail.en;
+    const caption=$('#photoCaptionText');if(caption)caption.textContent=label;
+    const landmarkText=$('#landmarkName');if(landmarkText)landmarkText.textContent=label.split(' · ')[0];
+    const landmarkDesc=$('#landmarkDesc');if(landmarkDesc)landmarkDesc.textContent=detail;
+  }
+  const yaw=camera?camera.rotation.y:0,pitch=camera?camera.rotation.x:0;
+  const panX=THREE.MathUtils.clamp(-yaw*34,-48,48);
+  const panY=THREE.MathUtils.clamp(pitch*18,-18,18);
+  photoWorld?.style.setProperty('--pan-x',panX.toFixed(1)+'px');
+  photoWorld?.style.setProperty('--pan-y',panY.toFixed(1)+'px');
+  photoWorld?.style.setProperty('--cloud-strength',(0.25+p*.58).toFixed(2));
+  photoWorld?.style.setProperty('--mist-strength',(0.12+p*.50).toFixed(2));
+  photoWorld?.style.setProperty('--sun-strength',(Math.max(0,(p-.68)/.32)*.62).toFixed(2));
 }
 function progress(){
   const p=camera.position; let nearest=0,dist=Infinity;
@@ -256,7 +276,7 @@ function progress(){
 }
 function updateHud(){
   const p=progress(),pct=Math.round(p*100);ui.progressText.textContent=pct+'%';ui.progressFill.style.width=pct+'%';
-  ui.altitude.textContent=Math.round(1250+993*p).toLocaleString()+' m';refreshLandmark();
+  ui.altitude.textContent=Math.round(1243+977*p).toLocaleString()+' m';refreshLandmark();updatePhotoScene(p);
   if(p>.985&&!completed){completed=true;ui.arrivalModal.classList.remove('hidden');pauseGame(true);playBell();}
 }
 function startGame(event){
@@ -305,6 +325,7 @@ function movePlayer(dt){
   const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();
   const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize();
   const delta=dir.multiplyScalar(forward*speed).add(right.multiplyScalar(side*speed));
+  footstepClock+=dt*Math.max(Math.abs(forward),Math.abs(side));if(footstepClock>.48){footstepClock=0;if(soundOn)playFootstep();}
   const next=camera.position.clone().add(delta);
   const nearest=closestPathPoint(next);if(nearest.distance>8.2){delta.multiplyScalar(.15);next.copy(camera.position).add(delta);}
   const ground=pathCurve.getPoint(nearest.u);const desiredY=ground.y+1.72;
@@ -314,7 +335,7 @@ function movePlayer(dt){
 function closestPathPoint(pos){let d=Infinity,u=0;for(let i=0;i<pathSamples.length;i+=2){let dd=pos.distanceToSquared(pathSamples[i]);if(dd<d){d=dd;u=i/(pathSamples.length-1);}}return {distance:Math.sqrt(d),u};}
 function animate(){
   requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
-  if(scene){movePlayer(dt);updateHud();const time=clock.elapsedTime;scene.fog.density=.0048+Math.sin(time*.08)*.00035;renderer.render(scene,camera);}
+  if(scene){movePlayer(dt);updateHud();const time=clock.elapsedTime;photoParticles.forEach((particle)=>{particle.position.x+=particle.userData.speed*dt;if(particle.position.x>42)particle.position.x=-42;particle.material.opacity=particle.userData.baseOpacity*(.65+.35*Math.sin(time*.18+particle.userData.phase));});renderer.render(scene,camera);}
 }
 
 function initAudio(){
@@ -330,6 +351,13 @@ function initAudio(){
 }
 function startAmbient(){initAudio();audioCtx.resume();ambientGain.gain.setTargetAtTime(.7,audioCtx.currentTime,1.2);}
 function stopAmbient(){if(ambientGain&&audioCtx)ambientGain.gain.setTargetAtTime(0,audioCtx.currentTime,.4);}
+function playFootstep(){
+  if(!audioCtx)return;
+  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  const filter=audioCtx.createBiquadFilter();osc.type='triangle';osc.frequency.setValueAtTime(92+Math.random()*22,now);osc.frequency.exponentialRampToValueAtTime(42,now+.13);
+  filter.type='lowpass';filter.frequency.value=170;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.075,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.18);
+  osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.19);
+}
 function playBell(){if(!soundOn)return;initAudio();audioCtx.resume();const now=audioCtx.currentTime;[0,2.7].forEach((offset)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(512,now+offset);osc.frequency.exponentialRampToValueAtTime(480,now+offset+3);gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(.17,now+offset+.03);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+4.5);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+offset);osc.stop(now+offset+4.6);});}
 
 // Mobile browsers may delay/suppress synthetic click after touch. Start on pointerup and keep click as an accessibility fallback.
@@ -345,7 +373,13 @@ ui.start.addEventListener('keydown',event=>{
 $('#pauseBtn').addEventListener('click',()=>pauseGame(true));$('#continueBtn').addEventListener('click',()=>pauseGame(false));
 $('#restartBtn').addEventListener('click',resetGame);$('#startOverBtn').addEventListener('click',resetGame);$('#lookAgainBtn').addEventListener('click',()=>{ui.arrivalModal.classList.add('hidden');ui.pauseModal.classList.add('hidden');paused=false;if(innerWidth>700)controls.lock();});
 $('#mapBtn').addEventListener('click',()=>{paused=true;controls?.unlock();ui.mapModal.classList.remove('hidden');});
-ui.langBtn.addEventListener('click',()=>{language=language==='en'?'si':'en';applyLanguage();});
+ui.langBtn.addEventListener('click',()=>{language=language==='en'?'si':'en';applyLanguage();if(currentPhotoStage>=0)updatePhotoScene(progress(),true);});
+$('#fullscreenBtn').addEventListener('click',async()=>{
+  try{
+    if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();
+    else await document.exitFullscreen?.();
+  }catch(error){console.warn('Fullscreen unavailable on this browser',error);}
+});
 ui.soundBtn.addEventListener('click',()=>{soundOn=!soundOn;ui.soundBtn.textContent=soundOn?'♫':'♪';ui.soundBtn.style.color=soundOn?'#f0d9a2':'';if(soundOn){if(started)startAmbient();}else stopAmbient();});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.close;$('#'+id).classList.add('hidden');if(id==='mapModal'){paused=false;if(innerWidth>700)controls.lock();}}));
 $('#creditsBtn').addEventListener('click',()=>$('#creditsPanel').classList.toggle('hidden'));$('#creditsClose').addEventListener('click',()=>$('#creditsPanel').classList.add('hidden'));
