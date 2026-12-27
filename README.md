@@ -29,7 +29,7 @@ The repository contains a static site. No build command or package installation 
 ## Controls
 
 - Desktop: click **Begin the ascent**, then use **W/A/S/D** or arrow keys to walk. Move the mouse to look around. Press **Esc** to release the mouse.
-- Mobile: use the directional pad to walk and drag the look control to turn.
+- Mobile: tap **Begin the ascent** (or tap the hero text area) to enter the 3D journey. Use the directional pad to walk and drag the look control to turn.
 - Use the sound button to enable or disable ambient audio.
 - Use the language button to switch between Sinhala and English.
 
