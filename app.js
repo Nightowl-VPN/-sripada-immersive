@@ -236,10 +236,10 @@ function buildPhotoAtmosphere(){
   for(let i=0;i<16;i++){
     const material=new THREE.SpriteMaterial({map:texture,transparent:true,opacity:THREE.MathUtils.randFloat(.025,.10),depthWrite:false,blending:THREE.NormalBlending});
     const sprite=new THREE.Sprite(material);
-    sprite.position.set(THREE.MathUtils.randFloat(-34,34),THREE.MathUtils.randFloat(-7,14),THREE.MathUtils.randFloat(-26,-8));
+    sprite.position.set(THREE.MathUtils.randFloat(-28,28),THREE.MathUtils.randFloat(-10,10),THREE.MathUtils.randFloat(-34,-16));
     const size=THREE.MathUtils.randFloat(8,24);sprite.scale.set(size,size*.52,1);
     sprite.userData={speed:THREE.MathUtils.randFloat(.12,.48),baseOpacity:material.opacity,phase:Math.random()*6.28};
-    scene.add(sprite);photoParticles.push(sprite);
+    camera.add(sprite);photoParticles.push(sprite);
   }
 }
 function updatePhotoScene(p,force=false){
@@ -335,7 +335,7 @@ function movePlayer(dt){
 function closestPathPoint(pos){let d=Infinity,u=0;for(let i=0;i<pathSamples.length;i+=2){let dd=pos.distanceToSquared(pathSamples[i]);if(dd<d){d=dd;u=i/(pathSamples.length-1);}}return {distance:Math.sqrt(d),u};}
 function animate(){
   requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
-  if(scene){movePlayer(dt);updateHud();const time=clock.elapsedTime;photoParticles.forEach((particle)=>{particle.position.x+=particle.userData.speed*dt;if(particle.position.x>42)particle.position.x=-42;particle.material.opacity=particle.userData.baseOpacity*(.65+.35*Math.sin(time*.18+particle.userData.phase));});renderer.render(scene,camera);}
+  if(scene){movePlayer(dt);updateHud();const time=clock.elapsedTime;photoParticles.forEach((particle)=>{particle.position.x+=particle.userData.speed*dt;if(particle.position.x>42)particle.position.x=-42;particle.material.opacity=particle.userData.baseOpacity*(.48+progress()*.95)*(.65+.35*Math.sin(time*.18+particle.userData.phase));});renderer.render(scene,camera);}
 }
 
 function initAudio(){
