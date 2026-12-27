@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08120f">
+  <meta name="description" content="An immersive 3D journey through the sacred mountain of Sri Pada, Sri Lanka.">
+  <title>Sri Pada — The Sacred Ascent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <div id="scene" aria-label="Interactive 3D Sri Pada mountain ascent"></div>
+
+    <div class="topbar" id="topbar">
+      <a class="brand" href="#" aria-label="Sri Pada home">
+        <span class="brand-mark">ශ්‍රී</span>
+        <span><b>SRI PADA</b><small>THE SACRED ASCENT</small></span>
+      </a>
+      <div class="top-actions">
+        <div class="weather-pill"><span class="weather-dot"></span><span id="weatherText">Misty highlands</span></div>
+        <button class="icon-btn" id="soundBtn" aria-label="Toggle ambient sound" title="Ambient sound">♫</button>
+        <button class="lang-btn" id="langBtn" aria-label="Change language">සිංහල</button>
+      </div>
+    </div>
+
+    <section class="intro" id="intro">
+      <div class="intro-shade"></div>
+      <div class="intro-content">
+        <p class="eyebrow" data-i18n="eyebrow">A JOURNEY ABOVE THE CLOUDS · SRI LANKA</p>
+        <h1 data-i18n="heroTitle">Walk the path.<br><em>Feel the sacred mountain.</em></h1>
+        <p class="intro-copy" data-i18n="heroCopy">Follow the ancient pilgrim trail through mist, forest and mountain air — and arrive at the summit as dawn breaks over the island.</p>
+        <div class="intro-meta">
+          <span><i>⌁</i> 2,243 m <small data-i18n="elevation">ELEVATION</small></span>
+          <span><i>◷</i> 5–7 hrs <small data-i18n="realJourney">REAL-LIFE ASCENT</small></span>
+          <span><i>✧</i> 6 trails <small data-i18n="routes">PILGRIM ROUTES</small></span>
+        </div>
+        <button class="start-btn" id="startBtn"><span data-i18n="begin">Begin the ascent</span><b>↗</b></button>
+        <p class="microcopy" data-i18n="startHint">Best experienced with headphones · Use WASD or the on-screen controls</p>
+      </div>
+      <div class="intro-bottom"><span>06°48′ N &nbsp; 80°30′ E</span><span data-i18n="scrollHint">A DIGITAL PILGRIMAGE EXPERIENCE</span></div>
+    </section>
+
+    <section class="hud hidden" id="hud" aria-live="polite">
+      <div class="hud-left">
+        <div class="journey-card">
+          <div class="journey-label"><span data-i18n="journeyProgress">JOURNEY PROGRESS</span><b id="progressText">0%</b></div>
+          <div class="progress-track"><div id="progressFill"></div></div>
+          <div class="journey-foot"><span id="currentAltitude">1,250 m</span><span>2,243 m</span></div>
+        </div>
+        <div class="landmark-card">
+          <span class="landmark-kicker" data-i18n="nextLandmark">NEXT LANDMARK</span>
+          <strong id="landmarkName">Makara Thorana</strong>
+          <p id="landmarkDesc">The ceremonial gateway welcomes pilgrims to the sacred path.</p>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="round-tool" id="mapBtn" title="Route guide">⌖</button>
+        <button class="round-tool" id="pauseBtn" title="Pause journey">Ⅱ</button>
+      </div>
+      <div class="center-hint" id="centerHint"><span class="keycap">W</span> <span data-i18n="moveHint">Move forward</span></div>
+      <div class="mobile-controls" id="mobileControls">
+        <div class="move-pad">
+          <button data-move="forward" aria-label="Move forward">▲</button>
+          <div><button data-move="left" aria-label="Move left">◀</button><button data-move="back" aria-label="Move backward">▼</button><button data-move="right" aria-label="Move right">▶</button></div>
+        </div>
+        <div class="look-pad"><span data-i18n="lookAround">DRAG TO LOOK</span><div class="look-ring">◎</div></div>
+      </div>
+      <div class="bottom-note" id="bottomNote" data-i18n="ambientNote">Listen to the mountain. Take your time.</div>
+    </section>
+
+    <div class="modal hidden" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+      <div class="modal-card">
+        <button class="modal-close" data-close="mapModal" aria-label="Close">×</button>
+        <p class="eyebrow" data-i18n="trailGuide">PILGRIM'S GUIDE</p>
+        <h2 id="mapTitle" data-i18n="routeTitle">The Hatton — Nallathanni trail</h2>
+        <p data-i18n="routeCopy">The best-known route climbs from Nallathanniya through forest, rest points and steep stairways to the sacred summit.</p>
+        <div class="route-stats"><span><b>~5 km</b><small data-i18n="distance">ONE WAY</small></span><span><b>5–7 hrs</b><small data-i18n="duration">TYPICAL ASCENT</small></span><span><b>2,243 m</b><small data-i18n="summit">SUMMIT</small></span></div>
+        <div class="route-list" id="routeList"></div>
+        <div class="trail-gallery" aria-label="Sri Pada photographs">
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sri%20Pada%20-%20Adam%27s%20Peak.jpg?width=900" alt="Sri Pada mountain landscape" loading="lazy"><figcaption>Sri Pada mountain · Nisal Senanayaka</figcaption></figure>
+          <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bells-sripada.jpg?width=900" alt="Bells at the Sri Pada summit" loading="lazy"><figcaption>Summit bells · Lasitha Sandeepa</figcaption></figure>
+        </div>
+        <p class="disclaimer" data-i18n="simulationNote">This is a digital interpretation, not a navigation tool or a substitute for local trail information.</p>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="modal-card compact">
+        <button class="modal-close" data-close="pauseModal" aria-label="Close">×</button>
+        <p class="eyebrow" data-i18n="pauseEyebrow">TAKE A MOMENT</p>
+        <h2 id="pauseTitle" data-i18n="pauseTitle">The mountain will wait.</h2>
+        <p data-i18n="pauseCopy">Breathe in the cool air. Continue when you are ready.</p>
+        <button class="start-btn modal-continue" id="continueBtn"><span data-i18n="continue">Continue the journey</span><b>↗</b></button>
+        <button class="text-btn" id="restartBtn" data-i18n="restart">Restart from the beginning</button>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="arrivalModal" role="dialog" aria-modal="true" aria-labelledby="arrivalTitle">
+      <div class="arrival-image"></div>
+      <div class="modal-card arrival-card">
+        <button class="modal-close" data-close="arrivalModal" aria-label="Close">×</button>
+        <p class="eyebrow" data-i18n="arrivalEyebrow">THE SUMMIT · 2,243 M</p>
+        <h2 id="arrivalTitle" data-i18n="arrivalTitle">You have reached the sacred summit.</h2>
+        <p data-i18n="arrivalCopy">The clouds open. The first light touches the mountains. Pause, look around, and remember the journey.</p>
+        <div class="arrival-actions"><button class="start-btn" id="lookAgainBtn"><span data-i18n="lookAgain">Look around</span><b>↗</b></button><button class="text-btn" id="startOverBtn" data-i18n="startAgain">Begin again</button></div>
+      </div>
+    </div>
+
+    <footer class="credits" id="credits"><span>AN IMMERSIVE DIGITAL INTERPRETATION OF SRI PADA</span><button id="creditsBtn">PHOTO CREDITS + INFO</button></footer>
+    <div class="credits-panel hidden" id="creditsPanel">
+      <button class="modal-close" id="creditsClose" aria-label="Close">×</button>
+      <h3>Photographs & references</h3>
+      <p>Photographic references are from Wikimedia Commons and are attributed under their respective Creative Commons licences.</p>
+      <ul>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Adam%27s_Peak_2020.jpg" target="_blank" rel="noreferrer">Adam’s Peak 2020 — Dileep Sandakelum123 (CC BY-SA 4.0)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Sri_Pada_-Adam%27s_Peak.jpg" target="_blank" rel="noreferrer">Sri Pada — Nisal Senanayaka (CC BY-SA 4.0)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Bells-sripada.jpg" target="_blank" rel="noreferrer">Bells at Sri Pada — Lasitha Sandeepa Kurukula Arachchi (CC BY-SA 4.0)</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Scenery-srilanka.jpg" target="_blank" rel="noreferrer">Scenery from Sri Pada — Lasitha Sandeepa Kurukula Arachchi (CC BY-SA 4.0)</a></li>
+      </ul>
+      <p class="small-credit">Trail context: Sri Lanka Tourism and public trail references. The 3D route is illustrative and not a surveyed replica.</p>
+    </div>
+
+    <div class="loading" id="loading"><div class="loading-mark">ශ්‍රී</div><div class="loading-line"><span></span></div><p>PREPARING THE MOUNTAIN</p></div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
