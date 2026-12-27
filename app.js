@@ -103,7 +103,7 @@ function renderRouteStops(){
 
 function init(){
   scene = new THREE.Scene(); scene.background=null; scene.fog=new THREE.FogExp2(0x64766e,.0048);
-  camera = new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,650); camera.position.set(0,2.1,WORLD.startZ);
+  camera = new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,650); camera.position.set(0,2.1,WORLD.startZ); scene.add(camera);
   renderer = new THREE.WebGLRenderer({alpha:true,antialias:innerWidth>700,powerPreference:'high-performance'});
   renderer.setClearColor(0x000000,0);
   renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.35:1.8)); renderer.setSize(innerWidth,innerHeight);
