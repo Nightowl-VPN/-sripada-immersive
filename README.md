@@ -1,6 +1,6 @@
 # Sri Pada — The Sacred Ascent
 
-A mobile-first bilingual Sri Pada experience whose main action opens an authentic third-party 360° panoramic walkthrough of the Hatton–Nallathanniya route, with an optional local photographic simulation.
+A mobile-first bilingual Sri Pada experience whose main action opens an authentic third-party 360° panoramic walkthrough of the Hatton–Nallathanniya route.
 
 ## Features
 
@@ -8,7 +8,7 @@ A mobile-first bilingual Sri Pada experience whose main action opens an authenti
 - Desktop keyboard and mouse controls (W/A/S/D or arrow keys; mouse to look).
 - Mobile touch movement and look controls.
 - Sinhala / English interface toggle.
-- The original photo-based visual simulation remains in the code as a secondary mode and should not be confused with a live 3D scan or a continuously recorded 360° video.
+- The original experimental Three.js/photo-scene code is retained in the repository but is not required to load or launch the authentic 360° tour.
 - Ambient wind sound and a summit bell generated locally with the Web Audio API.
 - Route progression, altitude estimate, landmark guide, full-screen mode and photo attribution panel.
 - No backend, account, or API key required.
@@ -49,4 +49,4 @@ For a more photorealistic next phase, add licensed 360° panoramas, trail-level 
 
 ## External dependencies
 
-The 360° route is hosted by HikingTrailView and is embedded by reference; the original content and panorama viewer remain on the host's servers. If embedding is blocked by the host or browser, use the direct link shown on the page. Three.js, Google Fonts and Wikimedia Commons are still used by the optional local visual mode.
+The 360° route is hosted by HikingTrailView and embedded by reference; the original content and panorama viewer remain on the host's servers. If embedding is blocked by the host or browser, use the direct link shown on the page. The landing page and tour launcher do not require WebGL or Three.js.
