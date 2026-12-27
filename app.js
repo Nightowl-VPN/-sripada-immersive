@@ -485,14 +485,12 @@ function showStartupError(error){
   document.body.appendChild(notice);
   $('#retryExperience').addEventListener('click',()=>location.reload());
 }
-async function boot(){
+function boot(){
+  // The primary 360° tour is hosted remotely; do not require WebGL or a 3D engine
+  // just to show the landing page or open the real panoramic route.
   applyLanguage();
-  try{
-    THREE=await loadThree();
-    init();
-    window.__sripadaReady=true;
-    ui.loading.classList.add('hidden');
-    clearTimeout(window.__sripadaBootWatchdog);
-  }catch(error){showStartupError(error);}
+  window.__sripadaReady=true;
+  ui.loading.classList.add('hidden');
+  clearTimeout(window.__sripadaBootWatchdog);
 }
 boot();
