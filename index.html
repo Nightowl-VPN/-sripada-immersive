@@ -10,14 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
 </head>
 <body>
   <main id="app">
@@ -134,6 +126,20 @@
 
     <div class="loading" id="loading"><div class="loading-mark">ශ්‍රී</div><div class="loading-line"><span></span></div><p>PREPARING THE MOUNTAIN</p></div>
   </main>
+  <script>
+    window.__sripadaBootWatchdog=setTimeout(function(){
+      if(!window.__sripadaReady){
+        var loader=document.getElementById('loading');
+        if(loader) loader.classList.add('hidden');
+        var note=document.createElement('div');
+        note.className='startup-error';
+        note.innerHTML='<div class="startup-error-card"><span class="startup-error-mark">!</span><h2>Still preparing the mountain?</h2><p>The 3D engine is taking longer than expected. Check your connection and reload once. If it continues, try Chrome with hardware acceleration enabled.</p><button type="button" onclick="location.reload()">Reload experience</button></div>';
+        document.body.appendChild(note);
+      }
+    },18000);
+    window.addEventListener('error',function(e){console.error('Page error:',e.message);});
+    window.addEventListener('unhandledrejection',function(e){console.error('Startup rejection:',e.reason);});
+  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
