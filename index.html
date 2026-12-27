@@ -9,11 +9,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261227-2">
+  <link rel="stylesheet" href="styles.css?v=20261227-3">
 </head>
 <body>
   <main id="app">
-    <div id="scene" aria-label="Interactive 3D Sri Pada mountain ascent"></div>
+    <div id="scene" aria-label="Immersive photographic journey through Sri Pada">
+      <div class="photo-world" id="photoWorld" aria-hidden="true">
+        <div class="photo-frame is-active" id="photoFrameA"></div>
+        <div class="photo-frame" id="photoFrameB"></div>
+        <div class="photo-grade"></div>
+        <div class="cloud-layer cloud-far"></div>
+        <div class="cloud-layer cloud-mid"></div>
+        <div class="cloud-layer cloud-near"></div>
+        <div class="mist-layer"></div>
+        <div class="sun-rays"></div>
+        <div class="photo-vignette"></div>
+      </div>
+    </div>
 
     <div class="topbar" id="topbar">
       <a class="brand" href="#" aria-label="Sri Pada home">
@@ -59,7 +71,7 @@
       </div>
       <div class="hud-right">
         <button class="round-tool" id="mapBtn" title="Route guide">⌖</button>
-        <button class="round-tool" id="pauseBtn" title="Pause journey">Ⅱ</button>
+        <button class="round-tool" id="fullscreenBtn" title="Immersive full screen" aria-label="Full screen">⛶</button><button class="round-tool" id="pauseBtn" title="Pause journey">Ⅱ</button>
       </div>
       <div class="center-hint" id="centerHint"><span class="keycap">W</span> <span data-i18n="moveHint">Move forward</span></div>
       <div class="mobile-controls" id="mobileControls">
@@ -70,6 +82,7 @@
         <div class="look-pad"><span data-i18n="lookAround">DRAG TO LOOK</span><div class="look-ring">◎</div></div>
       </div>
       <div class="bottom-note" id="bottomNote" data-i18n="ambientNote">Listen to the mountain. Take your time.</div>
+      <div class="photo-caption" id="photoCaption"><span class="caption-dot"></span><span id="photoCaptionText">Nallathanniya · Forest stairway</span></div>
     </section>
 
     <div class="modal hidden" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
@@ -140,6 +153,6 @@
     window.addEventListener('error',function(e){console.error('Page error:',e.message);});
     window.addEventListener('unhandledrejection',function(e){console.error('Startup rejection:',e.reason);});
   </script>
-  <script type="module" src="app.js?v=20261227-2"></script>
+  <script type="module" src="app.js?v=20261227-3"></script>
 </body>
 </html>
