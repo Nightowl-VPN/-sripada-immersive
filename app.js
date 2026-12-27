@@ -15,8 +15,8 @@ const text = {
   en: {
     eyebrow:'A JOURNEY ABOVE THE CLOUDS · SRI LANKA', heroTitle:'Walk the path.<br><em>Feel the sacred mountain.</em>',
     heroCopy:'Follow the pilgrim trail through mist, forest and mountain air — and arrive at the summit as dawn breaks over the island.',
-    elevation:'ELEVATION', realJourney:'REAL-LIFE ASCENT', routes:'PILGRIM ROUTES', begin:'Begin the ascent',
-    startHint:'Best experienced with headphones · Use WASD or the on-screen controls', scrollHint:'A DIGITAL PILGRIMAGE EXPERIENCE',
+    elevation:'ELEVATION', realJourney:'REAL-LIFE ASCENT', routes:'PILGRIM ROUTES', begin:'Begin the real 360° walk',
+    startHint:'Explore the recorded real trail in 360° · Drag to look and follow the green arrows uphill', scrollHint:'A DIGITAL PILGRIMAGE EXPERIENCE',
     journeyProgress:'JOURNEY PROGRESS', nextLandmark:'NEXT LANDMARK', moveHint:'Move forward', lookAround:'DRAG TO LOOK',
     ambientNote:'Listen to the mountain. Take your time.', trailGuide:"PILGRIM'S GUIDE", routeTitle:'The Hatton — Nallathanni trail',
     routeCopy:'The best-known route climbs from Nallathanniya through forest, rest points and steep stairways to the sacred summit.',
@@ -26,7 +26,7 @@ const text = {
     continue:'Continue the journey',restart:'Restart from the beginning',arrivalEyebrow:'THE SUMMIT · 2,243 M',
     arrivalTitle:'You have reached the sacred summit.',arrivalCopy:'The clouds open. The first light touches the mountains. Pause, look around, and remember the journey.',
     lookAgain:'Look around',startAgain:'Begin again',
-    weather:'Misty highlands',
+    weather:'Misty highlands', realTourTitle:'REAL 360° PILGRIMAGE', realTourSubtitle:'Walk the recorded Hatton–Nallathanniya trail in interactive panoramas.', tourScrollHint:'Inside the tour: scroll to “Interactive Panoramic Tour”. Drag to look around, then follow the green arrows uphill. The yellow arrows show the descent.', openFullTour:'OPEN FULL 360° TOUR', backToHome:'BACK TO SRI PADA', tourDate:'Panoramic route recorded 19 March 2018 · Hosted by HikingTrailView',
     landmarks:[
       ['Nallathanniya','The Hatton route begins in the pilgrim town at the foot of the mountain.'],
       ['Kehelgamuwa Rest Hall','A resting place on the lower section of the ascent.'],
@@ -41,7 +41,7 @@ const text = {
     eyebrow:'වලාකුළු ඉහළින් යන ගමනක් · ශ්‍රී ලංකාව',heroTitle:'පියවරෙන් පියවර.<br><em>සමනොළ කන්ද අත්විඳින්න.</em>',
     heroCopy:'මීදුම, වනපෙත සහ කඳුකර සිසිලස මැදින් වන්දනා මාවත ඔස්සේ ගමන් කර, අරුණෝදයේදී සිරිපා මුදුනට ළඟා වන්න.',
     elevation:'උස',realJourney:'සැබෑ ගමන',routes:'වන්දනා මාර්ග',begin:'ගමන අරඹන්න',
-    startHint:'Headphones සමඟ අත්විඳින්න · WASD හෝ තිරයේ පාලක භාවිත කරන්න',scrollHint:'ඩිජිටල් සිරිපා වන්දනා අත්දැකීමක්',
+    startHint:'සැබෑ මාර්ගයේ 360° දර්ශන අත්විඳින්න · වටපිට බලන්න ඇදගෙන ගොස් කොළ ඊතලයෙන් ඉදිරියට යන්න',scrollHint:'ඩිජිටල් සිරිපා වන්දනා අත්දැකීමක්',
     journeyProgress:'ගමනේ ප්‍රගතිය',nextLandmark:'ඊළඟ ස්ථානය',moveHint:'ඉදිරියට යන්න',lookAround:'බලන්නට ඇදගෙන යන්න',
     ambientNote:'කන්දේ හඬට සවන් දෙන්න. සෙමින් ගමන් කරන්න.',trailGuide:'වන්දනා මාර්ගය',routeTitle:'හැටන් — නල්ලතන්නිය මාර්ගය',
     routeCopy:'නල්ලතන්නියෙන් ආරම්භ වන ජනප්‍රිය මාර්ගය වනපෙත, විවේක ස්ථාන සහ පඩිපෙළ ඔස්සේ සිරිපා මුදුනට ළඟා වේ.',
@@ -50,7 +50,7 @@ const text = {
     pauseEyebrow:'මොහොතක් විවේක ගන්න',pauseTitle:'කන්ද ඔබ එනතුරු බලා සිටී.',pauseCopy:'කඳුකරයේ සිසිල් වාතය විඳින්න. සූදානම් වූ විට නැවත ගමන් අරඹන්න.',
     continue:'ගමන දිගටම කරගෙන යන්න',restart:'මුල සිට නැවත අරඹන්න',arrivalEyebrow:'සිරිපා මුදුන · මීටර් 2,243',
     arrivalTitle:'ඔබ සිරිපා මුදුනට ළඟා වී ඇත.',arrivalCopy:'වලාකුළු අතරින් අරුණාලෝකය කඳු මුදුන් සිපගනී. මොහොතක් නැවතී වටපිට බලන්න.',lookAgain:'වටපිට බලන්න',startAgain:'නැවත ගමන අරඹන්න',
-    weather:'මීදුමෙන් වැසුණු කඳුකරය',
+    weather:'මීදුමෙන් වැසුණු කඳුකරය', realTourTitle:'සැබෑ 360° සිරිපා වන්දනාව', realTourSubtitle:'හැටන්–නල්ලතන්නිය මාර්ගයේ පටිගත කළ 360° දර්ශන අතරින් ගමන් කරන්න.', tourScrollHint:'360° දර්ශනය තුළ “Interactive Panoramic Tour” කොටසට යන්න. වටපිට බලන්න ඇදගෙන ගොස් කොළ ඊතලයෙන් ඉහළට ගමන් කරන්න. කහ ඊතලයෙන් පහළට යන්න.', openFullTour:'සම්පූර්ණ 360° ගමන විවෘත කරන්න', backToHome:'සිරිපා මුල් පිටුවට', tourDate:'360° දර්ශන පටිගත කළේ 2018 මාර්තු 19 · HikingTrailView මඟින්',
     landmarks:[
       ['නල්ලතන්නිය','හැටන් මාර්ගයේ සිරිපා වන්දනා ගමන ආරම්භ වන ස්ථානය.'],
       ['කැහැල්ගමුව විශ්‍රාම ශාලාව','ගමනේ පහළ කොටසේ හමුවන විවේක ස්ථානයක්.'],
@@ -364,16 +364,30 @@ function playFootstep(){
 }
 function playBell(){if(!soundOn)return;initAudio();audioCtx.resume();const now=audioCtx.currentTime;[0,2.7].forEach((offset)=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.setValueAtTime(512,now+offset);osc.frequency.exponentialRampToValueAtTime(480,now+offset+3);gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(.17,now+offset+.03);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+4.5);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+offset);osc.stop(now+offset+4.6);});}
 
-// Mobile browsers may delay/suppress synthetic click after touch. Start on pointerup and keep click as an accessibility fallback.
-ui.start.addEventListener('pointerup',startGame,{passive:false});
-ui.start.addEventListener('click',startGame);
-ui.intro.addEventListener('pointerup',event=>{
-  if(event.target.closest('button,a')) return;
-  if(event.pointerType==='touch'||event.pointerType==='pen') startGame(event);
-},{passive:false});
-ui.start.addEventListener('keydown',event=>{
-  if(event.key==='Enter'||event.key===' '){event.preventDefault();startGame(event);}
-});
+// The primary action opens the genuine 360° route, not the earlier photo slideshow.
+const REAL_360_URL='https://hikingtrailview.com/en/adams-peak-virtuelle-360-panoramatour/';
+const realTourPanel=$('#realTour');
+const realTourFrame=$('#realTourFrame');
+function openRealTour(){
+  ui.intro.classList.add('hidden');
+  ui.hud.classList.add('hidden');
+  realTourPanel.classList.remove('hidden');
+  if(!realTourFrame.dataset.loaded){
+    realTourFrame.src=REAL_360_URL;
+    realTourFrame.dataset.loaded='true';
+  }
+  if(soundOn)startAmbient();
+}
+function closeRealTour(){
+  realTourPanel.classList.add('hidden');
+  ui.intro.classList.remove('hidden');
+  stopAmbient();
+}
+ui.start.addEventListener('click',openRealTour);
+$('#closeRealTour').addEventListener('click',closeRealTour);
+$('#openFullTour').href=REAL_360_URL;
+$('#openFullTour').addEventListener('click',()=>{ if(soundOn)stopAmbient(); });
+
 $('#pauseBtn').addEventListener('click',()=>pauseGame(true));$('#continueBtn').addEventListener('click',()=>pauseGame(false));
 $('#restartBtn').addEventListener('click',resetGame);$('#startOverBtn').addEventListener('click',resetGame);$('#lookAgainBtn').addEventListener('click',()=>{ui.arrivalModal.classList.add('hidden');ui.pauseModal.classList.add('hidden');paused=false;if(innerWidth>700)controls.lock();});
 $('#mapBtn').addEventListener('click',()=>{paused=true;controls?.unlock();ui.mapModal.classList.remove('hidden');});
@@ -384,7 +398,7 @@ $('#fullscreenBtn').addEventListener('click',async()=>{
     else await document.exitFullscreen?.();
   }catch(error){console.warn('Fullscreen unavailable on this browser',error);}
 });
-ui.soundBtn.addEventListener('click',()=>{soundOn=!soundOn;ui.soundBtn.textContent=soundOn?'♫':'♪';ui.soundBtn.style.color=soundOn?'#f0d9a2':'';if(soundOn){if(started)startAmbient();}else stopAmbient();});
+ui.soundBtn.addEventListener('click',()=>{soundOn=!soundOn;ui.soundBtn.textContent=soundOn?'♫':'♪';ui.soundBtn.style.color=soundOn?'#f0d9a2':'';if(soundOn){if(started||!realTourPanel.classList.contains('hidden'))startAmbient();}else stopAmbient();});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.close;$('#'+id).classList.add('hidden');if(id==='mapModal'){paused=false;if(innerWidth>700)controls.lock();}}));
 $('#creditsBtn').addEventListener('click',()=>$('#creditsPanel').classList.toggle('hidden'));$('#creditsClose').addEventListener('click',()=>$('#creditsPanel').classList.add('hidden'));
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&started&&!paused&&!completed&&innerWidth<=700)pauseGame(true);});
