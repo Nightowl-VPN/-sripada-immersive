@@ -4,3 +4,15 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 .startup-error{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:22px;background:rgba(3,10,7,.88);backdrop-filter:blur(15px)}.startup-error-card{width:min(440px,100%);padding:30px 26px;background:#102219;border:1px solid rgba(224,198,143,.32);color:#e9eee7;text-align:center;box-shadow:0 24px 80px #0009}.startup-error-mark{display:inline-grid;place-items:center;width:42px;height:42px;border:1px solid #d6b878;border-radius:50%;color:#f0d9a2;font-size:24px}.startup-error-card h2{font:500 26px 'Playfair Display',serif;margin:16px 0 9px}.startup-error-card p{font-size:13px;line-height:1.7;color:#bac5b8}.startup-error-card button{margin:15px 0 4px;padding:12px 22px;background:#d5bb82;color:#172019;border:0;font-weight:700}.startup-error-card small{display:block;margin-top:12px;color:#809187;font-size:9px;overflow-wrap:anywhere}
+
+/* Mobile-first interaction reliability */
+.start-btn,.intro,.intro-content{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.start-btn{position:relative;z-index:3;min-height:56px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.intro-content{z-index:2}
+.intro:after{pointer-events:none}
+.intro-shade{pointer-events:none}
+.mobile-controls button,.move-pad button,.look-ring{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.mobile-controls{z-index:8}
+.hud{z-index:7}
+#scene canvas{touch-action:none}
+@media(max-width:700px){.intro-content{padding-bottom:42px}.start-btn{width:min(100%,390px);justify-content:space-between}.center-hint{bottom:143px;max-width:88vw;text-align:center}.mobile-controls{bottom:55px}.move-pad button{min-width:44px;min-height:44px}.look-ring{width:78px;height:78px}}
