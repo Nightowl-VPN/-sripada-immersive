@@ -14,7 +14,7 @@ const ui = {
 const text = {
   en: {
     eyebrow:'A JOURNEY ABOVE THE CLOUDS · SRI LANKA', heroTitle:'Walk the path.<br><em>Feel the sacred mountain.</em>',
-    heroCopy:'Follow the pilgrim trail through mist, forest and mountain air — and arrive at the summit as dawn breaks over the island.',
+    heroCopy:'Walk from the tea-estate road to the Japanese Peace Pagoda, pause by the cold stream at Seetha Gangula, then climb the steep steps at Idikatu Pana and Mahagiridamba. Explore the real route in recorded 360° panoramas.',
     elevation:'ELEVATION', realJourney:'REAL-LIFE ASCENT', routes:'PILGRIM ROUTES', begin:'Begin the real 360° walk',
     startHint:'Explore the recorded real trail in 360° · Drag to look and follow the green arrows uphill', scrollHint:'A DIGITAL PILGRIMAGE EXPERIENCE',
     journeyProgress:'JOURNEY PROGRESS', nextLandmark:'NEXT LANDMARK', moveHint:'Move forward', lookAround:'DRAG TO LOOK',
@@ -26,7 +26,7 @@ const text = {
     continue:'Continue the journey',restart:'Restart from the beginning',arrivalEyebrow:'THE SUMMIT · 2,243 M',
     arrivalTitle:'You have reached the sacred summit.',arrivalCopy:'The clouds open. The first light touches the mountains. Pause, look around, and remember the journey.',
     lookAgain:'Look around',startAgain:'Begin again',
-    weather:'Misty highlands', realTourTitle:'REAL 360° PILGRIMAGE', realTourSubtitle:'Walk the recorded Hatton–Nallathanniya trail in interactive panoramas.', tourScrollHint:'Inside the tour: scroll to “Interactive Panoramic Tour”. Drag to look around, then follow the green arrows uphill. The yellow arrows show the descent.', openFullTour:'OPEN FULL 360° TOUR', backToHome:'BACK TO SRI PADA', tourDate:'Panoramic route recorded 19 March 2018 · Hosted by HikingTrailView', routeSequence:'Nallathanniya → tea-estate path → Japanese Peace Pagoda → Seetha Gangula → Idikatupana → Mahagiridamba → summit',
+    weather:'Misty highlands', realTourTitle:'REAL 360° PILGRIMAGE', realTourSubtitle:'Walk the recorded Hatton–Nallathanniya trail in interactive panoramas.', tourScrollHint:'Scroll inside the viewer to “Interactive Panoramic Tour”. Drag to look around and tap the green arrows uphill. The route passes the tea-estate road, Japanese Peace Pagoda, Gangule Thenna, Seetha Gangula bridge, Idikatu Pana and Mahagiridamba. Yellow arrows show the descent.', openFullTour:'OPEN FULL 360° TOUR', backToHome:'BACK TO SRI PADA', tourDate:'Panoramic route recorded 19 March 2018 · Hosted by HikingTrailView', routeSequence:'Nallathanniya → tea-estate path → Japanese Peace Pagoda → Seetha Gangula → Idikatupana → Mahagiridamba → summit',
     landmarks:[
       ['Nallathanniya','The Hatton route begins in the pilgrim town at the foot of the mountain.'],
       ['Kehelgamuwa Rest Hall','A resting place on the lower section of the ascent.'],
@@ -39,7 +39,7 @@ const text = {
   },
   si: {
     eyebrow:'වලාකුළු ඉහළින් යන ගමනක් · ශ්‍රී ලංකාව',heroTitle:'පියවරෙන් පියවර.<br><em>සමනොළ කන්ද අත්විඳින්න.</em>',
-    heroCopy:'මීදුම, වනපෙත සහ කඳුකර සිසිලස මැදින් වන්දනා මාවත ඔස්සේ ගමන් කර, අරුණෝදයේදී සිරිපා මුදුනට ළඟා වන්න.',
+    heroCopy:'තේ වතු මාවතෙන් ඇරඹී ජපන් සාම චෛත්‍යය පසුකර, සීත ගඟුල අසල මොහොතක් නවතින්න. ඉන්පසු ඉඳිකටුපාන සහ මහගිරිදඹේ දැඩි පඩිපෙළ නගිමින් සිරිපා මුදුනට යන සැබෑ මාර්ගය 360° දර්ශනවලින් අත්විඳින්න.',
     elevation:'උස',realJourney:'සැබෑ ගමන',routes:'වන්දනා මාර්ග',begin:'ගමන අරඹන්න',
     startHint:'සැබෑ මාර්ගයේ 360° දර්ශන අත්විඳින්න · වටපිට බලන්න ඇදගෙන ගොස් කොළ ඊතලයෙන් ඉදිරියට යන්න',scrollHint:'ඩිජිටල් සිරිපා වන්දනා අත්දැකීමක්',
     journeyProgress:'ගමනේ ප්‍රගතිය',nextLandmark:'ඊළඟ ස්ථානය',moveHint:'ඉදිරියට යන්න',lookAround:'බලන්නට ඇදගෙන යන්න',
@@ -50,7 +50,7 @@ const text = {
     pauseEyebrow:'මොහොතක් විවේක ගන්න',pauseTitle:'කන්ද ඔබ එනතුරු බලා සිටී.',pauseCopy:'කඳුකරයේ සිසිල් වාතය විඳින්න. සූදානම් වූ විට නැවත ගමන් අරඹන්න.',
     continue:'ගමන දිගටම කරගෙන යන්න',restart:'මුල සිට නැවත අරඹන්න',arrivalEyebrow:'සිරිපා මුදුන · මීටර් 2,243',
     arrivalTitle:'ඔබ සිරිපා මුදුනට ළඟා වී ඇත.',arrivalCopy:'වලාකුළු අතරින් අරුණාලෝකය කඳු මුදුන් සිපගනී. මොහොතක් නැවතී වටපිට බලන්න.',lookAgain:'වටපිට බලන්න',startAgain:'නැවත ගමන අරඹන්න',
-    weather:'මීදුමෙන් වැසුණු කඳුකරය', realTourTitle:'සැබෑ 360° සිරිපා වන්දනාව', realTourSubtitle:'හැටන්–නල්ලතන්නිය මාර්ගයේ පටිගත කළ 360° දර්ශන අතරින් ගමන් කරන්න.', tourScrollHint:'360° දර්ශනය තුළ “Interactive Panoramic Tour” කොටසට යන්න. වටපිට බලන්න ඇදගෙන ගොස් කොළ ඊතලයෙන් ඉහළට ගමන් කරන්න. කහ ඊතලයෙන් පහළට යන්න.', openFullTour:'සම්පූර්ණ 360° ගමන විවෘත කරන්න', backToHome:'සිරිපා මුල් පිටුවට', tourDate:'360° දර්ශන පටිගත කළේ 2018 මාර්තු 19 · HikingTrailView මඟින්', routeSequence:'නල්ලතන්නිය → තේ වතු මාවත → ජපන් සාම චෛත්‍යය → සීත ගඟුල → ඉඳිකටුපාන → මහගිරිදඹ → සිරිපා මුදුන',
+    weather:'මීදුමෙන් වැසුණු කඳුකරය', realTourTitle:'සැබෑ 360° සිරිපා වන්දනාව', realTourSubtitle:'හැටන්–නල්ලතන්නිය මාර්ගයේ පටිගත කළ 360° දර්ශන අතරින් ගමන් කරන්න.', tourScrollHint:'දර්ශනය ඇතුළත “Interactive Panoramic Tour” කොටසට scroll කරන්න. වටපිට බලන්න ඇදගෙන ගොස් කොළ ඊතල ඔබමින් ඉහළට යන්න. තේ වතු මාවත, ජපන් සාම චෛත්‍යය, ගඟුලේ තැන්න, සීත ගඟුලේ පාලම, ඉඳිකටුපාන සහ මහගිරිදඹ හරහා ගමන් කරන්න. කහ ඊතලයෙන් පහළට යන්න.', openFullTour:'සම්පූර්ණ 360° ගමන විවෘත කරන්න', backToHome:'සිරිපා මුල් පිටුවට', tourDate:'360° දර්ශන පටිගත කළේ 2018 මාර්තු 19 · HikingTrailView මඟින්', routeSequence:'නල්ලතන්නිය → තේ වතු මාවත → ජපන් සාම චෛත්‍යය → සීත ගඟුල → ඉඳිකටුපාන → මහගිරිදඹ → සිරිපා මුදුන',
     landmarks:[
       ['නල්ලතන්නිය','හැටන් මාර්ගයේ සිරිපා වන්දනා ගමන ආරම්භ වන ස්ථානය.'],
       ['කැහැල්ගමුව විශ්‍රාම ශාලාව','ගමනේ පහළ කොටසේ හමුවන විවේක ස්ථානයක්.'],
