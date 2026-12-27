@@ -66,6 +66,9 @@ const text = {
 let language = 'en';
 let scene, camera, renderer, controls, clock;
 let terrain, pathCurve, pathSamples = [], keys = {}, moveTouch = {};
+const touchPulseUntil = {forward:0,back:0,left:0,right:0};
+const touchButtons = new Map();
+const isTouchMoveActive = key => !!moveTouch[key] || performance.now() < (touchPulseUntil[key] || 0);
 let photoFrames = [], currentPhotoStage = -1, activePhotoFrame = 0, photoParticles = [], footstepClock = 0;
 const photoWorld = document.getElementById('photoWorld');
 const photoStages = [
@@ -319,8 +322,8 @@ function onResize(){camera.aspect=innerWidth/innerHeight;camera.updateProjection
 function movePlayer(dt){
   if(!started||paused||completed)return;
   const speed=WORLD.playerSpeed*dt*(keys.ShiftLeft||keys.ShiftRight?1.35:1);
-  let forward=(keys.KeyW||keys.ArrowUp||moveTouch.forward?1:0)-(keys.KeyS||keys.ArrowDown||moveTouch.back?1:0);
-  let side=(keys.KeyD||keys.ArrowRight||moveTouch.right?1:0)-(keys.KeyA||keys.ArrowLeft||moveTouch.left?1:0);
+  let forward=(keys.KeyW||keys.ArrowUp||isTouchMoveActive('forward')?1:0)-(keys.KeyS||keys.ArrowDown||isTouchMoveActive('back')?1:0);
+  let side=(keys.KeyD||keys.ArrowRight||isTouchMoveActive('right')?1:0)-(keys.KeyA||keys.ArrowLeft||isTouchMoveActive('left')?1:0);
   if(!forward&&!side)return;
   const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();
   const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize();
@@ -385,21 +388,57 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 $('#creditsBtn').addEventListener('click',()=>$('#creditsPanel').classList.toggle('hidden'));$('#creditsClose').addEventListener('click',()=>$('#creditsPanel').classList.add('hidden'));
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&started&&!paused&&!completed&&innerWidth<=700)pauseGame(true);});
 document.addEventListener('keyup',e=>{keys[e.code]=false;});
+// Reliable mobile D-pad input: hold to walk, a short tap gives a visible step.
 document.querySelectorAll('[data-move]').forEach(btn=>{
   const key=btn.dataset.move;
-  const down=e=>{
-    e.preventDefault();
+  touchButtons.set(key,btn);
+  const press=e=>{
+    if(e.cancelable)e.preventDefault();
     moveTouch[key]=true;
+    btn.classList.add('is-pressed');
     try{btn.setPointerCapture(e.pointerId);}catch(_){}
   };
-  const up=e=>{e.preventDefault();moveTouch[key]=false;};
-  btn.addEventListener('pointerdown',down,{passive:false});
-  btn.addEventListener('pointerup',up,{passive:false});
-  btn.addEventListener('pointercancel',up,{passive:false});
+  const release=e=>{
+    if(e?.cancelable)e.preventDefault();
+    moveTouch[key]=false;
+    // Do not discard a short tap between animation frames. Continue the step briefly.
+    touchPulseUntil[key]=Math.max(touchPulseUntil[key]||0,performance.now()+420);
+    btn.classList.remove('is-pressed');
+  };
+  btn.addEventListener('pointerdown',press,{passive:false});
+  btn.addEventListener('pointerup',release,{passive:false});
+  btn.addEventListener('pointercancel',release,{passive:false});
   btn.addEventListener('lostpointercapture',()=>{moveTouch[key]=false;});
+  // Click fallback covers browsers that dispatch click but suppress Pointer Events.
+  btn.addEventListener('click',()=>{
+    touchPulseUntil[key]=Math.max(touchPulseUntil[key]||0,performance.now()+420);
+    btn.classList.add('is-pressed');
+    setTimeout(()=>btn.classList.remove('is-pressed'),130);
+  });
 });
 window.addEventListener('pointerup',()=>{Object.keys(moveTouch).forEach(key=>moveTouch[key]=false);});
-window.addEventListener('blur',()=>{Object.keys(moveTouch).forEach(key=>moveTouch[key]=false);});
+window.addEventListener('blur',()=>{
+  Object.keys(moveTouch).forEach(key=>moveTouch[key]=false);
+  touchButtons.forEach(btn=>btn.classList.remove('is-pressed'));
+});
+// Drag directly on the landscape to look around; keep the HUD and D-pad interactive.
+let sceneLookPointer=null;
+renderer?.domElement?.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
+  if(e.target.closest?.('.mobile-controls,.hud-left,.hud-right,.topbar,.modal,.credits,.credits-panel'))return;
+  sceneLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+  try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
+},{passive:true});
+renderer?.domElement?.addEventListener('pointermove',e=>{
+  if(!sceneLookPointer||sceneLookPointer.id!==e.pointerId||!started||paused)return;
+  const dx=e.clientX-sceneLookPointer.x,dy=e.clientY-sceneLookPointer.y;
+  sceneLookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+  camera.rotation.order='YXZ';
+  camera.rotation.y-=dx*.0048;
+  camera.rotation.x=Math.max(-1.05,Math.min(1.05,camera.rotation.x-dy*.0035));
+});
+renderer?.domElement?.addEventListener('pointerup',()=>sceneLookPointer=null);
+renderer?.domElement?.addEventListener('pointercancel',()=>sceneLookPointer=null);
 const lookPad=$('.look-ring');let lookLast=null;
 lookPad.addEventListener('pointerdown',e=>{e.preventDefault();lookLast={x:e.clientX,y:e.clientY};try{lookPad.setPointerCapture(e.pointerId);}catch(_){}},{passive:false});
 lookPad.addEventListener('pointermove',e=>{if(!lookLast||!started||paused)return;const dx=e.clientX-lookLast.x,dy=e.clientY-lookLast.y;lookLast={x:e.clientX,y:e.clientY};camera.rotation.order='YXZ';camera.rotation.y-=dx*.006;camera.rotation.x=Math.max(-1.15,Math.min(1.15,camera.rotation.x-dy*.0045));});
